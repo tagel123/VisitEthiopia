@@ -12,6 +12,11 @@ Live site: https://tagel123.github.io/VisitEthiopia/
 - Elevation/depth slider, coffee ceremony rounds, GERD hotspots and the 8-year Gadaa cycle wheel
 - Visit feasibility drawer and a "My trip" planner saved in the browser
 
+## Deploy to Render
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tagel123/VisitEthiopia)
+
+The `render.yaml` blueprint creates a free static site that publishes the repo root and redeploys on every push to `main`.
+
 ## Run locally
 It's a single self-contained `index.html`: open it in a browser, or serve the folder with any static server.
 
