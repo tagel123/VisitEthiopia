@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit Ethiopia: The Land of Origins Portal</title>
+<meta name="claude:search" content="An interactive tourist destination portal for six historic Ethiopian sites: Hadar, the Danakil Depression, Kaffa coffee forests, Adwa, the GERD dam and Borena's Gadaa system. Visitors explore an interactive map, filter destinations by interest, read illustrated story timelines, compare elevations, spin a Gadaa cycle wheel and build a trip list with visit guides. Dark cinematic hero and map with warm parchment reading sections in gold, emerald and terracotta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  color-scheme:light dark;
+  --obs:#0F1115;--obs2:#171a20;--gold:#D4AF37;--em:#1B4D3E;--terra:#B85042;
+  --parch:light-dark(#F8F5F0,#16130f);
+  --parch2:light-dark(#EFE8DC,#211c16);
+  --ink:light-dark(#1d1a16,#efe8dc);
+  --mute:light-dark(#5c544a,#b9ae9e);
+  --line:light-dark(#ddd3c3,#3a332a);
+  --goldt:light-dark(#7a5f0c,#D4AF37);
+  --emt:light-dark(#1B4D3E,#7cc4a6);
+  --terrat:light-dark(#9a3f33,#e48b7c);
+  --card:light-dark(#fffdf9,#1d1914);
+  --dink:#EEE8DC;--dmute:#a8a196;
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--obs);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3,h4{font-family:var(--serif);line-height:1.08;margin:0}
+p{margin:0 0 1em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.dark{background:var(--obs);color:var(--dink)}
+.light{background:var(--parch);color:var(--ink)}
+.kicker{font-size:14px;font-weight:600;color:var(--goldt);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.dark .kicker{color:var(--gold)}
+.lead{font-size:18px;max-width:62ch;color:var(--mute)}
+.dark .lead{color:var(--dmute)}
+svg.lucide{width:18px;height:18px;flex:none;stroke-width:2}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:15px;text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s,color .25s,border-color .25s;position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .3s;z-index:-1}
+.btn:hover::after{opacity:1}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn .lucide{transition:transform .3s}
+.btn:hover .lucide.go{transform:translateX(4px)}
+.gold{background:var(--gold);color:#1a1408;box-shadow:0 6px 24px -8px rgba(212,175,55,.6)}
+.gold:hover{box-shadow:0 12px 30px -8px rgba(212,175,55,.75)}
+.em{background:var(--em);color:#f2efe6}
+.ghost{background:transparent;border-color:currentColor}
+.dark .ghost{border-color:rgba(238,232,220,.35)}
+.dark .ghost:hover{border-color:var(--gold);color:var(--gold)}
+.light .ghost{border-color:var(--line)}
+.light .ghost:hover{border-color:var(--emt);color:var(--emt)}
+.btn.on{background:var(--em);color:#fff;border-color:var(--em)}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--card);transition:transform .2s,background .2s}
+.icon-btn:hover{transform:scale(1.06)}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:1000;transition:background .35s,box-shadow .35s;color:var(--dink)}
+.nav.solid{background:rgba(15,17,21,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(212,175,55,.18)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:19px;text-decoration:none;white-space:nowrap}
+.brand b{color:var(--gold);font-weight:700}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+.nav ul a{display:block;padding:10px 12px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:500;color:var(--dmute);transition:color .2s,background .2s}
+.nav ul a:hover,.nav ul a.act{color:var(--dink);background:rgba(255,255,255,.07)}
+.trip-btn{margin-left:8px}
+.trip-btn .count{background:#1a1408;color:var(--gold);border-radius:999px;min-width:22px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px;transition:transform .3s}
+.trip-btn.bump .count{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.45)}}
+.progress{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0}
+@media(max-width:860px){.nav ul{display:none}.trip-btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:radial-gradient(120% 80% at 70% 20%,#2a2214 0%,#15140f 45%,var(--obs) 75%)}
+.hero .scene{position:absolute;inset:0;pointer-events:none}
+.hero .scene svg{position:absolute;left:0;width:100%;height:auto;bottom:0}
+.layer{will-change:transform}
+.hero-copy{position:relative;z-index:2;padding:120px 0 28px}
+.hero h1{font-size:clamp(44px,8vw,96px);font-weight:800;letter-spacing:-.01em;max-width:12ch}
+.hero h1 em{font-style:italic;color:var(--gold);font-weight:600}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);margin:20px 0 26px;color:#d9d1c3}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.jump{position:relative;z-index:2;margin:34px 0 28px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:8px;border-radius:22px;background:rgba(15,17,21,.62);border:1px solid rgba(212,175,55,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.jump button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--dink);min-height:44px;transition:background .25s,border-color .25s,transform .25s}
+.jump button:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.4);transform:translateY(-3px)}
+.jump button.act{background:rgba(212,175,55,.16);border-color:var(--gold)}
+.jump .n{font-family:var(--serif);color:var(--gold);font-size:14px;display:flex;align-items:center;gap:6px}
+.jump .t{font-weight:600;font-size:14px;line-height:1.25}
+.jump .r{font-size:12.5px;color:var(--dmute)}
+@media(max-width:1000px){.jump{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.jump{grid-template-columns:repeat(2,minmax(0,1fr))}.jump .r{display:none}}
+.scroll-cue{position:absolute;right:clamp(16px,4vw,40px);top:50%;z-index:2;writing-mode:vertical-rl;font-size:13px;color:var(--dmute);display:flex;gap:10px;align-items:center}
+.scroll-cue::after{content:"";width:1px;height:60px;background:linear-gradient(var(--gold),transparent);animation:cue 2.2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:860px){.scroll-cue{display:none}}
+
+/* intro stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(212,175,55,.2);border-block:1px solid rgba(212,175,55,.2)}
+.stats div{background:var(--obs);padding:26px clamp(16px,3vw,32px)}
+.stats b{display:block;font-family:var(--serif);font-size:clamp(28px,3.4vw,42px);color:var(--gold);line-height:1.1}
+.stats span{font-size:14px;color:var(--dmute)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section.band{padding:clamp(64px,9vw,120px) 0}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:36px}
+.sec-head h2{font-size:clamp(34px,4.6vw,52px)}
+
+/* map */
+.map-shell{position:relative;border-radius:26px;overflow:hidden;border:1px solid rgba(212,175,55,.25);height:min(78vh,680px);min-height:520px;background:#0b0d10}
+#map{position:absolute;inset:0;background:#0b0d10}
+.leaflet-container{font-family:var(--sans);background:#0b0d10}
+.leaflet-control-zoom a{background:#171a20!important;color:var(--dink)!important;border-color:#2a2e36!important;width:36px!important;height:36px!important;line-height:36px!important}
+.leaflet-control-attribution{background:rgba(15,17,21,.7)!important;color:#888!important}
+.leaflet-control-attribution a{color:#bbb!important}
+.pin{width:40px;height:40px;position:relative}
+.pin i{position:absolute;inset:0;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c,#D4AF37);border:2px solid #fff3;box-shadow:0 6px 18px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pin span{position:absolute;inset:0;display:grid;place-items:center;font:700 15px var(--serif);color:#120f08;padding-bottom:2px}
+.pin:hover i{transform:rotate(-45deg) scale(1.15)}
+.pin.act i{transform:rotate(-45deg) scale(1.22);border-color:#fff}
+.pin.act::before{content:"";position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:2px solid var(--c);animation:pulse 1.8s infinite}
+.pin.dim{opacity:.35}
+@keyframes pulse{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.hub{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--em);box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.mlabel{color:#6d7178;font:500 12px var(--sans);white-space:nowrap;text-shadow:0 1px 2px #000}
+.mlabel.eth{color:var(--gold);font:600 italic 18px var(--serif);opacity:.6}
+.mlabel.hubl{color:#fff;font-weight:600;font-size:13px}
+.route{stroke-dasharray:6 8;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.slide{position:absolute;z-index:500;top:14px;right:14px;bottom:14px;width:min(400px,calc(100% - 28px));background:rgba(17,19,24,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(212,175,55,.3);border-radius:22px;color:var(--dink);transform:translateX(calc(100% + 30px));transition:transform .5s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.slide.open{transform:none}
+.slide .art{position:relative;aspect-ratio:3/2;flex:none;background:#0b0d10;overflow:hidden}
+.slide .art svg{width:100%;height:100%;display:block}
+.slide .art .x{position:absolute;top:10px;right:10px;background:rgba(15,17,21,.75);border-color:rgba(255,255,255,.2);color:#fff}
+.slide .body{padding:18px 20px 20px;overflow:auto;flex:1}
+.slide h3{font-size:25px;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:500;background:rgba(212,175,55,.13);color:var(--gold);border:1px solid rgba(212,175,55,.3)}
+.chip .lucide{width:14px;height:14px}
+.light .chip{background:light-dark(#f3ead2,#2a2416);color:var(--goldt);border-color:light-dark(#e2d3a8,#4a3f22)}
+.slide p{font-size:15px;color:#cfc8bb}
+.slide .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.slide .nav2{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--dmute)}
+.slide .nav2 .icon-btn{background:transparent;border-color:rgba(255,255,255,.15);color:var(--dink)}
+.map-hint{position:absolute;z-index:400;left:14px;bottom:14px;background:rgba(15,17,21,.8);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--dmute);max-width:60%}
+.map-list{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;scroll-snap-type:x mandatory}
+.map-list button{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 16px 8px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:var(--obs2);color:var(--dink);font-size:14px;font-weight:500;transition:border-color .2s,background .2s}
+.map-list button b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#120f08;font-family:var(--serif)}
+.map-list button:hover,.map-list button.act{border-color:var(--gold);background:#1e1c17}
+@media(max-width:700px){
+  .map-shell{height:auto;min-height:0;display:flex;flex-direction:column}
+  #map{position:relative;height:440px;inset:auto}
+  .slide{position:relative;inset:auto;width:auto;border-radius:0;border-width:1px 0 0;transform:none;display:none}
+  .slide.open{display:flex}
+  .slide .art{aspect-ratio:2/1}
+  .map-hint{display:none}
+}
+
+/* explorer */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.filters .btn{background:var(--card);border-color:var(--line);color:var(--ink);font-weight:500}
+.filters .btn small{font-size:12px;color:var(--mute);margin-left:2px}
+.filters .btn.on{background:var(--em);border-color:var(--em);color:#fff}
+.filters .btn.on small{color:#cfe6dc}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,opacity .35s;view-transition-class:card}
+.card:hover{transform:translateY(-6px);box-shadow:0 22px 44px -22px rgba(40,30,10,.45)}
+.card .top{aspect-ratio:16/8;position:relative;overflow:hidden;background:#0b0d10}
+.card .top svg{width:100%;height:100%;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.card:hover .top svg{transform:scale(1.06)}
+.card .num{position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1a1408;font:700 16px var(--serif);display:grid;place-items:center}
+.card .in{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:23px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mute)}
+.card .meta span{display:inline-flex;align-items:center;gap:5px}
+.card .meta .lucide{width:15px;height:15px;color:var(--emt)}
+.card p{font-size:15px;color:var(--mute);margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:light-dark(#e7efe9,#16302a);color:var(--emt)}
+.card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.card .acts .btn{padding:8px 14px;font-size:14px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+::view-transition-group(*.card){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+/* destination sections */
+.dest .head{display:grid;grid-template-columns:auto 1fr;gap:20px 28px;align-items:end;margin-bottom:40px}
+.dest .bignum{font:800 clamp(72px,11vw,150px)/.8 var(--serif);color:transparent;-webkit-text-stroke:1.5px var(--gold);opacity:.9}
+.dest h2{font-size:clamp(34px,5vw,56px);max-width:16ch}
+.dest .sub{font-size:17px;color:var(--mute);margin-top:10px}
+.dark.dest .sub{color:var(--dmute)}
+.geo{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:36px;background:var(--card)}
+.dark .geo{border-color:#2a2e36;background:var(--obs2)}
+.geo div{flex:1 1 180px;padding:14px 18px;border-right:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.dark .geo div{border-color:#2a2e36}
+.geo div:last-child{border-right:0}
+.geo .lucide{color:var(--goldt);margin-top:3px}
+.dark .geo .lucide{color:var(--gold)}
+.geo small{display:block;font-size:12.5px;color:var(--mute)}
+.dark .geo small{color:var(--dmute)}
+.geo b{font-weight:600;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.flip .cols>:first-child{order:2}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.flip .cols>:first-child{order:0}.dest .head{grid-template-columns:1fr}}
+.story{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.dark .story{border-color:#2a2e36;background:var(--obs2)}
+.story .pic{position:relative;background:#0b0d10}
+.story .pic svg{display:block;width:100%;height:auto}
+.story .cap{padding:16px 20px 0;font-size:13.5px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.dark .story .cap{color:var(--dmute)}
+.tl{display:flex;gap:6px;overflow-x:auto;padding:14px 20px 4px;scroll-snap-type:x mandatory}
+.tl button{flex:none;scroll-snap-align:start;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;text-align:left;font-size:13px;line-height:1.25;transition:all .25s}
+.dark .tl button{border-color:#2f333b}
+.tl button b{display:block;font-family:var(--serif);font-size:16px;color:var(--goldt)}
+.dark .tl button b{color:var(--gold)}
+.tl button.on{background:var(--em);border-color:var(--em);color:#fff}
+.tl button.on b{color:#f1dc8c}
+.tl-detail{padding:12px 20px 20px;min-height:96px}
+.tl-detail h4{font-size:19px;margin-bottom:6px}
+.tl-detail p{font-size:15px;margin:0;color:var(--mute)}
+.dark .tl-detail p{color:var(--dmute)}
+.tl-detail.swap{animation:swap .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}}
+.ill [data-h]{transition:opacity .45s,filter .45s}
+.ill.lo [data-h]{opacity:.28;filter:saturate(.4)}
+.ill.lo [data-h].hi{opacity:1;filter:none}
+.narr p{font-size:17px}
+.narr p:first-child::first-letter{font:700 3.4em/0.85 var(--serif);float:left;margin:6px 10px 0 0;color:var(--terrat)}
+.dark .narr p:first-child::first-letter{color:var(--gold)}
+.callout{position:relative;border-radius:20px;padding:22px 24px;margin:26px 0;background:linear-gradient(135deg,var(--em),#123a2e);color:#f0ece2;overflow:hidden}
+.callout::before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:20px solid rgba(212,175,55,.14)}
+.callout h4{font-size:20px;margin-bottom:8px;display:flex;gap:10px;align-items:center;color:#f1dc8c}
+.callout p{margin:0;font-size:15.5px;position:relative}
+.guide{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+.dark .guide{border-color:#2a2e36;background:var(--obs2)}
+.guide h4{font-size:19px;padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dark .guide h4{border-color:#2a2e36}
+.guide dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide dl div{padding:14px 20px;border-bottom:1px solid var(--line)}
+.dark .guide dl div{border-color:#2a2e36}
+.guide dl div.w{grid-column:1/-1}
+.guide dt{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:center;margin-bottom:3px}
+.dark .guide dt{color:var(--dmute)}
+.guide dt .lucide{width:15px;height:15px;color:var(--terrat)}
+.guide dd{margin:0;font-size:15px;font-weight:500}
+.meter{display:flex;gap:4px;margin-top:6px}
+.meter i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dark .meter i{background:#2f333b}
+.meter i.f{background:var(--terra)}
+.guide .acts{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px}
+.note{font-size:13.5px;color:var(--mute);display:flex;gap:8px;margin-top:14px}
+.dark .note{color:var(--dmute)}
+.note .lucide{width:16px;height:16px;margin-top:2px;color:var(--terrat)}
+.extra{margin-top:clamp(40px,6vw,72px)}
+.extra>h3{font-size:clamp(26px,3vw,36px);margin-bottom:8px}
+.extra>.lead{margin-bottom:24px;font-size:16px}
+
+/* elevation slider */
+.elev{border-radius:24px;border:1px solid #2a2e36;background:#0b0d10;padding:20px;color:var(--dink)}
+.elev .stage{position:relative;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(#1a2433,#0f1115 70%,#2a1a12)}
+.elev .stage svg{position:absolute;inset:0;width:100%;height:100%}
+.elev .mark{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.18)}
+.elev .mark span{position:absolute;right:10px;transform:translateY(-50%);font-size:12.5px;background:rgba(15,17,21,.75);padding:2px 8px;border-radius:6px;color:#cfc8bb;white-space:nowrap}
+.elev .mark.sea{border-top:1px solid #4aa3c7}
+.elev .mark.sea span{color:#8fd3ee}
+.elev .probe{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--gold);transition:top .12s linear}
+.elev .probe b{position:absolute;left:12px;transform:translateY(-50%);background:var(--gold);color:#1a1408;font-size:14px;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.elev .ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:16px}
+.elev input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.elev .read{font-family:var(--serif);font-size:30px;color:var(--gold);min-width:6ch;text-align:right}
+.elev .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.elev .presets .btn{padding:6px 14px;font-size:14px;min-height:40px}
+.elev .says{font-size:15px;color:#cfc8bb;margin:12px 0 0}
+.elev .scale-note{position:absolute;left:12px;bottom:8px;font-size:12px;color:#d9a48f}
+
+/* coffee rounds */
+.rounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.round{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:20px;text-align:left;transition:transform .3s,border-color .3s,background .3s;display:flex;flex-direction:column;gap:8px}
+.round:hover{transform:translateY(-4px)}
+.round.on{border-color:var(--terra);background:light-dark(#fbefe9,#2a1814)}
+.round .cup{height:70px}
+.round h4{font-size:22px}
+.round small{color:var(--mute);font-size:13px}
+.round p{display:none;margin:0;font-size:15px;color:var(--mute)}
+.round.on p{display:block;animation:swap .4s}
+.ceremony{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font-size:14px;color:var(--mute);align-items:center}
+.ceremony span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--parch2)}
+@media(max-width:700px){.rounds{grid-template-columns:minmax(0,1fr)}}
+
+/* gerd hotspots */
+.hs{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:var(--terra);color:#fff;font:700 15px var(--serif);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(184,80,66,.7);animation:hsp 2.4s infinite;transition:transform .2s,background .2s}
+.hs:hover,.hs.on{transform:translate(-50%,-50%) scale(1.15);background:var(--gold);color:#1a1408;animation:none}
+@keyframes hsp{70%{box-shadow:0 0 0 14px rgba(184,80,66,0)}100%{box-shadow:0 0 0 0 rgba(184,80,66,0)}}
+.hs-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hs-panel button{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;text-align:left;transition:border-color .25s,transform .25s}
+.hs-panel button:hover{transform:translateY(-3px)}
+.hs-panel button.on{border-color:var(--terra)}
+.hs-panel b{display:block;font-family:var(--serif);font-size:26px;color:var(--terrat);line-height:1.1}
+.hs-panel span{font-size:13.5px;color:var(--mute)}
+.hs-panel p{font-size:14px;margin:8px 0 0;display:none}
+.hs-panel button.on p{display:block;animation:swap .4s}
+@media(max-width:800px){.hs-panel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* gadaa wheel */
+.gadaa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.gadaa{grid-template-columns:minmax(0,1fr)}}
+.wheel{width:100%;max-width:520px;margin:0 auto;display:block;overflow:visible}
+.wheel .seg{cursor:pointer;transition:transform .45s cubic-bezier(.2,.8,.2,1),fill .3s;transform-origin:260px 260px}
+.wheel .seg:hover{transform:scale(1.03)}
+.wheel .seg.on{transform:scale(1.07)}
+.wheel .seg:focus-visible{outline:none;stroke:#fff;stroke-width:3}
+.wheel text{pointer-events:none;font-family:var(--sans)}
+.wheel .rot{transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-origin:260px 260px}
+.ginfo{border:1px solid #2a2e36;border-radius:22px;padding:24px;background:var(--obs2)}
+.ginfo .age{font-family:var(--serif);color:var(--gold);font-size:16px}
+.ginfo h4{font-size:30px;margin:4px 0 12px}
+.ginfo p{color:#cfc8bb;font-size:16px}
+.ginfo .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ginfo .dots{display:flex;gap:6px;margin-top:16px}
+.ginfo .dots i{flex:1;height:5px;border-radius:3px;background:#2f333b;transition:background .3s}
+.ginfo .dots i.f{background:var(--gold)}
+.ginfo.swap>*{animation:swap .45s}
+
+/* modal / drawer */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:100vw;max-height:100vh}
+dialog::backdrop{background:rgba(8,9,12,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100%;width:min(560px,100vw)}
+.drawer .panel{height:100%;background:var(--parch);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.35);animation:slidein .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{transform:translateX(100%)}}
+.drawer header{padding:22px 24px 18px;background:var(--obs);color:var(--dink);display:flex;gap:14px;align-items:flex-start}
+.drawer header h3{font-size:28px;margin:4px 0}
+.drawer header small{color:var(--dmute);font-size:14px}
+.drawer header .icon-btn{margin-left:auto;background:transparent;border-color:rgba(255,255,255,.2);color:#fff}
+.drawer .scrollb{overflow:auto;padding:22px 24px;flex:1}
+.drawer h4{font-size:19px;margin:22px 0 10px}
+.drawer h4:first-child{margin-top:0}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.months div{text-align:center;font-size:11.5px;color:var(--mute)}
+.months i{display:block;height:44px;border-radius:8px;margin-bottom:4px;background:var(--line);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.8,.2,1) both}
+.months i.b{background:var(--em)}
+.months i.o{background:light-dark(#d9c48a,#6b5a26)}
+@keyframes grow{from{transform:scaleY(0)}}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.drawer ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.drawer li{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.drawer li .lucide{color:var(--emt);margin-top:3px}
+.drawer footer{padding:14px 24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--parch)}
+.drawer footer .sp{flex:1}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.facts div{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.facts small{display:block;color:var(--mute);font-size:12.5px}
+.facts b{font-weight:600;font-size:15px}
+.facts .meter{padding:0;border:0;background:none}
+.trip-item{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;animation:swap .35s}
+.trip-item b{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1408;font-family:var(--serif)}
+.trip-item div{flex:1}
+.trip-item small{display:block;color:var(--mute);font-size:13px}
+.trip-item .icon-btn{width:40px;height:40px}
+.trip-total{display:flex;justify-content:space-between;align-items:center;padding:16px;border-radius:14px;background:var(--em);color:#fff;margin-top:14px}
+.trip-total b{font-family:var(--serif);font-size:26px;color:#f1dc8c}
+.toast{position:fixed;left:50%;bottom:24px;z-index:2000;transform:translate(-50%,140%);background:var(--obs);color:var(--dink);border:1px solid var(--gold);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:center;transition:transform .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast:not(.show){visibility:hidden}.toast.show{transform:translate(-50%,0)}
+.toast .lucide{color:var(--gold)}
+.fab{position:fixed;right:18px;bottom:18px;z-index:900;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.fab.show{transform:none}
+
+/* footer */
+footer.site{padding:56px 0 40px;border-top:1px solid rgba(212,175,55,.2)}
+footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer.site p{color:var(--dmute);font-size:14px;max-width:60ch}
+footer.site nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+footer.site nav a{color:var(--dmute);text-decoration:none}
+footer.site nav a:hover{color:var(--gold)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.draw path.trail{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.6s ease-out}
+.in .draw path.trail,.draw.in path.trail{stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+  .draw path.trail{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Visit Ethiopia home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#D4AF37" stroke-width="1.5"/><path d="M5 22 L12 12 L16 17 L20 10 L27 22 Z" fill="#1B4D3E" stroke="#D4AF37" stroke-width="1.2"/><circle cx="22" cy="9" r="2.4" fill="#B85042"/></svg>
+      Visit <b>Ethiopia</b>
+    </a>
+    <ul>
+      <li><a href="#map-sec">Map</a></li>
+      <li><a href="#explorer">Trip explorer</a></li>
+      <li><a href="#hadar">Destinations</a></li>
+      <li><a href="#plan">Plan</a></li>
+    </ul>
+    <button class="btn gold trip-btn" id="tripBtn" type="button"><i data-lucide="luggage"></i><span>My trip</span><span class="count" id="tripCount">0</span></button>
+  </div>
+  <div class="progress" id="prog"></div>
+</header>
+
+<main id="top">
+<section class="hero dark" aria-labelledby="h1">
+  <div class="scene" aria-hidden="true">
+    <svg class="layer" data-speed=".08" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="top:0;height:100%">
+      <g fill="#fff" opacity=".55">
+        <circle cx="120" cy="90" r="1.2"/><circle cx="300" cy="160" r="1"/><circle cx="520" cy="70" r="1.4"/><circle cx="760" cy="130" r="1"/><circle cx="980" cy="60" r="1.2"/><circle cx="1180" cy="150" r="1"/><circle cx="1340" cy="80" r="1.3"/><circle cx="640" cy="210" r=".9"/><circle cx="1060" cy="230" r=".9"/><circle cx="220" cy="260" r="1"/>
+      </g>
+      <circle cx="1040" cy="420" r="150" fill="url(#sunG)"/>
+      <circle cx="1040" cy="420" r="92" fill="#D4AF37" opacity=".92"/>
+      <defs><radialGradient id="sunG"><stop offset=".4" stop-color="#D4AF37" stop-opacity=".45"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></radialGradient></defs>
+    </svg>
+    <svg class="layer" data-speed=".16" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style="height:70%">
+      <path d="M0 330 L90 280 L170 300 L260 210 L330 250 L420 170 L500 230 L560 200 L640 260 L720 190 L800 240 L880 160 L960 230 L1050 200 L1130 260 L1220 180 L1300 240 L1380 210 L1440 250 V600 H0Z" fill="#23302b"/>
+    </svg>
+    <svg class="layer" data-speed=".26" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style="height:58%">
+      <path d="M0 360 L120 300 L160 330 L210 270 L240 270 L270 300 L380 250 L460 320 L560 280 L600 300 L640 230 L660 230 L690 290 L800 320 L900 260 L1000 330 L1100 290 L1200 340 L1300 290 L1440 330 V600 H0Z" fill="#1B4D3E"/>
+      <path d="M210 270 L240 270 L232 300 L218 300Z M640 230 L660 230 L654 262 L646 262Z" fill="#2c6b57"/>
+    </svg>
+    <svg class="layer" data-speed=".4" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice" style="height:44%">
+      <path d="M0 420 Q200 360 380 400 T760 390 T1120 400 T1440 380 V600 H0Z" fill="#7a3329"/>
+      <g fill="#120f0c">
+        <path d="M0 470 Q240 420 520 460 T1020 450 T1440 440 V600 H0Z"/>
+        <path d="M180 455 v-50 M180 410 q-40 -6 -60 4 q30 -16 60 -12 q30 -4 62 10 q-24 -8 -62 -2" stroke="#120f0c" stroke-width="5" fill="#120f0c"/>
+        <path d="M1240 448 v-40 M1240 412 q-34 -6 -52 4 q26 -14 52 -10 q26 -4 54 8 q-20 -7 -54 -2" stroke="#120f0c" stroke-width="4" fill="#120f0c"/>
+        <g transform="translate(860 438)"><ellipse cx="0" cy="-14" rx="22" ry="9"/><path d="M-14 -10 l-3 18 M-6 -10 l-1 18 M8 -10 l1 18 M14 -10 l3 18" stroke="#120f0c" stroke-width="3"/><path d="M18 -18 q10 -16 4 -26 q8 -2 8 6" stroke="#120f0c" stroke-width="4" fill="none"/></g>
+        <g transform="translate(920 440)"><ellipse cx="0" cy="-14" rx="20" ry="8"/><path d="M-12 -10 l-3 18 M-5 -10 l-1 18 M7 -10 l1 18 M12 -10 l3 18" stroke="#120f0c" stroke-width="3"/><path d="M16 -18 q10 -16 4 -24 q8 -2 8 6" stroke="#120f0c" stroke-width="4" fill="none"/></g>
+      </g>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="kicker"><i data-lucide="sparkles"></i>The Land of Origins Portal</div>
+      <h1 id="h1">Ethiopia: <em>Land of Origins</em></h1>
+      <p class="lead">Walk where Lucy lived 3.2 million years ago, stand 125 m below sea level in the Danakil, drink coffee in its ancestral forest, and follow the trail of Adwa, Africa's beacon of freedom.</p>
+      <div class="ctas">
+        <a class="btn gold" href="#map-sec"><i data-lucide="map"></i>Explore the map<i data-lucide="arrow-right" class="go"></i></a>
+        <a class="btn ghost" href="#explorer"><i data-lucide="compass"></i>Find your journey</a>
+      </div>
+    </div>
+    <nav class="jump" id="jump" aria-label="Jump to a destination"></nav>
+  </div>
+  <div class="scroll-cue">Scroll to begin</div>
+</section>
+
+<div class="stats dark" aria-label="Ethiopia at a glance">
+  <div class="rv"><b>3.2M yrs</b><span>Age of Lucy (Dinkinesh), found at Hadar</span></div>
+  <div class="rv"><b>−125 m</b><span>Dallol, in the Danakil Depression</span></div>
+  <div class="rv"><b>1896</b><span>Victory of Adwa against colonial invasion</span></div>
+  <div class="rv"><b>74 BCM</b><span>GERD reservoir, Africa's largest hydropower</span></div>
+</div>
+
+<section class="band dark" id="map-sec" aria-labelledby="map-h">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <div class="kicker"><i data-lucide="navigation"></i>Interactive geolocation map</div>
+        <h2 id="map-h">Six sites, one story of origins</h2>
+      </div>
+      <p class="lead" style="margin:0;max-width:44ch">Tap a pin to open its card. Dashed lines trace the journey from Addis Ababa, the gateway for every trip.</p>
+    </div>
+    <div class="map-shell rv">
+      <div id="map" role="application" aria-label="Map of Ethiopia with six destination pins"></div>
+      <div class="map-hint" id="mapHint">Select a pin or a destination below</div>
+      <aside class="slide" id="slide" aria-live="polite"></aside>
+    </div>
+    <div class="map-list" id="mapList" aria-label="Destinations on the map"></div>
+  </div>
+</section>
+
+<section class="band light" id="explorer" aria-labelledby="ex-h">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <div class="kicker"><i data-lucide="compass"></i>Filterable trip explorer</div>
+        <h2 id="ex-h">Choose your journey by what moves you</h2>
+      </div>
+      <p class="lead" style="margin:0;max-width:44ch">Filter by interest, then add sites to your trip. Your list stays on this device.</p>
+    </div>
+    <div class="filters rv" id="filters" role="toolbar" aria-label="Filter destinations by interest"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<div id="dests"></div>
+
+<section class="band dark" id="plan" aria-labelledby="plan-h">
+  <div class="wrap">
+    <div class="cols">
+      <div class="rv">
+        <div class="kicker"><i data-lucide="route"></i>Plan your visit</div>
+        <h2 id="plan-h" style="font-size:clamp(34px,4.6vw,52px)">Every route begins in Addis Ababa</h2>
+        <p class="lead" style="margin-top:18px">Bole International Airport links to domestic hubs at Semera, Mekelle, Jimma, Axum, Assosa and Hawassa. Start with the National Museum (Lucy) and the Adwa Victory Memorial in Piassa, then fly out to the regions.</p>
+        <div class="ctas" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+          <button class="btn gold" type="button" id="openTrip2"><i data-lucide="luggage"></i>Review my trip</button>
+          <button class="btn ghost" type="button" id="buildAll"><i data-lucide="plus"></i>Add all six</button>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="facts" style="--card:#171a20;--line:#2a2e36;--mute:#a8a196">
+          <div><small>Best overall window</small><b>October to March (dry season)</b></div>
+          <div><small>Main rains</small><b>June to September in the highlands</b></div>
+          <div><small>Currency</small><b>Ethiopian birr (ETB)</b></div>
+          <div><small>Calendar</small><b>Ethiopian calendar, 13 months</b></div>
+          <div><small>Hottest region</small><b>Afar lowlands: go Nov to Feb</b></div>
+          <div><small>Before travel</small><b>Check current advisories and permits</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site dark">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <a class="brand" href="#top">Visit <b>Ethiopia</b></a>
+        <p style="margin-top:12px">The Land of Origins Portal. Travel details are general guidance: confirm flights, permits and regional advisories with official sources before you book.</p>
+      </div>
+      <nav aria-label="Footer" id="footNav"></nav>
+    </div>
+  </div>
+</footer>
+
+<button class="btn gold fab" id="fab" type="button"><i data-lucide="luggage"></i>My trip <span class="count" id="fabCount" style="background:#1a1408;color:#D4AF37;border-radius:999px;padding:0 8px">0</span></button>
+
+<dialog class="drawer" id="guide" aria-labelledby="g-title"><div class="panel" id="guideBody"></div></dialog>
+<dialog class="drawer" id="trip" aria-labelledby="t-title"><div class="panel" id="tripBody"></div></dialog>
+<div class="toast" id="toast" role="status"><i data-lucide="check"></i><span></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://unpkg.com/lucide@1.87.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* ============================================================
+   DATA — add a destination by appending an object here.
+   illustration: key into ILL (SVG builders below).
+   bestMonths: 12 values Jan..Dec — 2 best, 1 possible, 0 avoid.
+   ============================================================ */
+const INTERESTS = ["Pan-African History","Human Origins","Extreme Nature","Living Democracy","Coffee & Culture"];
+
+const DESTINATIONS = [
+{
+  id:"hadar", num:1, color:"#D4AF37", icon:"footprints",
+  name:"Land of Origin of Humankind", short:"Hadar", place:"Hadar, Lower Awash Valley",
+  region:"Afar Region", zone:"Lower Awash Valley (Zone 1)", lat:11.10, lng:40.58,
+  elev:500, elevLabel:"≈ 500 m above sea level",
+  interests:["Human Origins","Pan-African History"],
+  teaser:"Where Lucy, the 3.2-million-year-old Australopithecus afarensis, was found in 1974.",
+  narrative:[
+    "In the badlands of the Lower Awash Valley, wind and seasonal floods keep peeling back layers of ancient lake and river sediment. On 24 November 1974, that erosion revealed Lucy, known in Amharic as Dinkinesh, \"you are marvellous\": about 40% of a 3.2-million-year-old Australopithecus afarensis skeleton.",
+    "Lucy stood about 1.1 m tall and walked upright on two legs, while still keeping arms suited to climbing. Her discovery, and the hundreds of hominin fossils found around Hadar since, made the Afar one of the most important windows on human evolution anywhere on Earth."
+  ],
+  relevance:"Hadar roots every human family tree in Africa. It quietly dismantles the old racial hierarchies that imagined separate origins for different peoples, and affirms Ethiopia as the literal motherland of humankind: every visitor is, in a real sense, coming home.",
+  reach:"Fly Addis Ababa to Semera (about 1 h), or drive the Addis–Djibouti road (about 590 km, 9–10 h), then continue by 4x4 to the Hadar badlands with a licensed operator.",
+  season:"November to February", bestMonths:[2,2,1,0,0,0,0,0,0,1,2,2],
+  difficulty:"Challenging", level:4, duration:"2–3 days, plus a half-day at the National Museum",
+  extraNote:"Lucy's original fossil is kept at the National Museum of Ethiopia in Addis Ababa, where a cast is on public display. Field visits to Hadar need a licensed operator and heritage permits.",
+  packing:["Wide-brim hat, sunglasses and SPF 50","3–4 litres of water per person per day","Sturdy closed shoes for loose, crumbly slopes","Lightweight long sleeves against sun and dust","Headtorch and a power bank for camp nights"],
+  customs:["Travel with a local Afar guide; it is expected and respected","Never pick up or move fossils or stones: it is illegal and harms research","Ask before photographing people or homesteads","Dress modestly; the Afar region is largely Muslim"],
+  storyTitle:"Layered timeline of the Awash Valley strata",
+  timeline:[
+    {t:"3.4 Ma",h:"Ancient lakes and rivers",p:"The oldest Hadar Formation sediments settle in a lush valley of lakes, rivers and woodland."},
+    {t:"3.2 Ma",h:"Lucy lives here",p:"A small adult female A. afarensis walks upright along the lakeshore. Her bones are buried in fine silt."},
+    {t:"2.8 Ma",h:"The earliest Homo",p:"At nearby Ledi-Geraru, a jawbone records some of the earliest known members of our own genus."},
+    {t:"160 ka",h:"Early Homo sapiens",p:"At Herto in the Middle Awash, skulls of early modern humans show our species already living in Ethiopia."},
+    {t:"1974",h:"Dinkinesh is found",p:"An international team led by Donald Johanson and Maurice Taieb spots an arm bone on a gully slope at Hadar."},
+    {t:"Today",h:"A journey out of Africa",p:"Every human population traces its deep ancestry back to Africa. Lucy's story belongs to all of us."}
+  ]
+},
+{
+  id:"danakil", num:2, color:"#B85042", icon:"flame",
+  name:"Earth's Deepest & Most Extreme Location", short:"Danakil", place:"Danakil Depression / Dallol",
+  region:"Afar Region", zone:"Dallol, Kilbet Rasu (Zone 2)", lat:14.24, lng:40.30,
+  elev:-125, elevLabel:"−125 m / −410 ft below sea level",
+  interests:["Extreme Nature"],
+  teaser:"Salt flats, neon sulphur springs and the Erta Ale lava lake, 125 m below sea level.",
+  narrative:[
+    "While the world celebrates its highest peaks, one of Earth's lowest, hottest and most geologically restless places lies in Ethiopia. The Danakil sits where three tectonic plates, the Nubian, Somali and Arabian, are slowly pulling apart, stretching the crust so thin that the land has sunk below sea level.",
+    "Here you'll find kilometre-thick salt beds left by ancient sea floods, the acid-yellow and emerald hot springs of Dallol, and Erta Ale, a shield volcano that has held one of the world's rare persistent lava lakes. It feels less like a desert and more like a glimpse of a young ocean being born."
+  ],
+  relevance:"For centuries the Afar people have mastered this frontier, cutting salt slabs by hand and leading camel caravans up to the highlands. Their endurance and salt-trading heritage show human ingenuity thriving in one of the planet's harshest environments.",
+  reach:"Fly Addis Ababa to Mekelle (about 1 h 15 min), then drive about 5 h by 4x4 to the Hamed Ela base camp. Tours also depart from Semera.",
+  season:"November to February only", bestMonths:[2,2,1,0,0,0,0,0,0,0,2,2],
+  difficulty:"Very demanding", level:5, duration:"3–4 days guided expedition",
+  extraNote:"Summer temperatures regularly pass 45 °C. Go only with licensed operators, Afar guides and escorts, and check current access and advisories before booking.",
+  packing:["At least 4 litres of water a day, plus electrolytes","Closed shoes: Dallol's crust is acidic and brittle","Scarf or mask for sulphur fumes","Headtorch for the night hike up Erta Ale","Light, loose, breathable clothing"],
+  customs:["Local Afar guides and escorts are required, not optional","Stay on marked paths at Dallol; thin crust hides boiling acid","Ask permission before photographing salt miners","Greet elders first and accept tea when offered"],
+  storyTitle:"Tectonic rift diagram of the Afar Triple Junction",
+  timeline:[
+    {t:"~30 Ma",h:"Three plates diverge",p:"The Nubian, Somali and Arabian plates begin pulling apart at the Afar Triple Junction, thinning the crust."},
+    {t:"Ice ages",h:"The sea floods in",p:"Red Sea water repeatedly flooded the basin and evaporated, leaving salt beds more than a kilometre thick."},
+    {t:"Dallol",h:"Neon acid springs",p:"Magma heats groundwater that dissolves salt and sulphur, painting the ground yellow, green and rust."},
+    {t:"Erta Ale",h:"The smoking mountain",p:"A basalt shield volcano whose summit crater has hosted a rare long-lived lava lake."},
+    {t:"Centuries",h:"Afar salt caravans",p:"Miners cut salt into bars called amole; camel caravans have carried them to highland markets for generations."}
+  ]
+},
+{
+  id:"kaffa", num:3, color:"#7cc4a6", icon:"coffee",
+  name:"Origin of Coffee", short:"Kaffa", place:"Kaffa Biosphere Reserve, Bonga",
+  region:"South West Ethiopia Peoples' Region", zone:"Kaffa Zone, Bonga", lat:7.27, lng:36.24,
+  elev:1700, elevLabel:"≈ 1,700 m above sea level",
+  interests:["Coffee & Culture"],
+  teaser:"Drink coffee in the wild forests where Coffea arabica was born.",
+  narrative:[
+    "The misty montane forests around Bonga are the ancestral home of Coffea arabica. Wild coffee still grows in the understorey here, beneath giant trees, alongside colobus monkeys and hundreds of bird species, and the region's very name echoes in the word \"coffee\".",
+    "Legend tells of Kaldi, a goatherd who noticed his goats dancing with energy after nibbling bright red cherries. From these forests, coffee travelled to Yemen and then to the world, while at home it became the heart of the Ethiopian coffee ceremony: roasting, incense, the clay jebena and three unhurried rounds."
+  ],
+  relevance:"Ethiopia gave the world one of its most unifying daily rituals and one of its most important traded commodities. The wild forests of Kaffa, protected through indigenous stewardship for generations, are also a living gene bank for the future of coffee everywhere.",
+  reach:"Fly Addis Ababa to Jimma (about 50 min), then a scenic 2.5 h drive (about 110 km) to Bonga. Driving from Addis takes 8–9 h.",
+  season:"Year-round; driest October to March", bestMonths:[2,2,2,1,1,0,0,0,1,2,2,2],
+  difficulty:"Moderate", level:2, duration:"2–4 days",
+  extraNote:"Kaffa became a UNESCO Biosphere Reserve in 2010. Mankira forest near Bonga is celebrated locally as the birthplace of coffee.",
+  packing:["Rain jacket, even in the dry season","Waterproof walking shoes for forest trails","Insect repellent","Binoculars for birds and colobus monkeys","A small gift of thanks if invited into a home"],
+  customs:["Accepting a coffee ceremony invitation is an honour; stay for all three rounds if you can","The third round, Baraka, carries a blessing","Greet elders first and use your right hand to receive cups","Buy forest coffee from local cooperatives to support stewards"],
+  storyTitle:"Botanical map from wild forest to coffee ceremony",
+  timeline:[
+    {t:"Ancient",h:"Wild coffee forests",p:"Coffea arabica evolves in the shaded highland forests of southwest Ethiopia."},
+    {t:"Legend",h:"Kaldi's dancing goats",p:"A goatherd notices his goats' energy after eating red cherries, and coffee's power is discovered."},
+    {t:"15th c.",h:"Across the Red Sea",p:"Coffee reaches Yemen, then the coffee houses of Mecca, Cairo, Istanbul and, eventually, the world."},
+    {t:"Daily",h:"The coffee ceremony",p:"Green beans are washed, roasted over coals, ground and brewed in a clay jebena, with incense and popcorn."},
+    {t:"2010",h:"UNESCO Biosphere",p:"The Kaffa Biosphere Reserve is recognised to protect its forests and wild coffee diversity."}
+  ]
+},
+{
+  id:"adwa", num:4, color:"#e6c35c", icon:"flag",
+  name:"Adwa Mountain & Black History", short:"Adwa", place:"Mount Soloda, Adwa",
+  region:"Tigray Region", zone:"Central Zone, Adwa", lat:14.16, lng:38.90,
+  elev:1900, elevLabel:"Adwa town ≈ 1,900 m; Soloda rises above it",
+  interests:["Pan-African History"],
+  teaser:"The battleground of the 1896 Victory of Adwa, a beacon for Black and African history.",
+  narrative:[
+    "On 1 March 1896, in the mountains around Adwa, Ethiopian forces led by Emperor Menelik II and Empress Taytu Betul defeated an invading Italian army. Men and women answered the call from every corner of the country, marching hundreds of kilometres to stand together beneath peaks like Mount Soloda.",
+    "Standing before Soloda today is to honour those grandfathers and grandmothers. Their solidarity showed that even mountainous obstacles can be overcome through unity and resilience, and it kept Ethiopia independent through the colonial scramble for Africa."
+  ],
+  relevance:"Adwa became the defining Pan-African symbol of anti-colonial triumph. It inspired independence movements across Africa and the diaspora, the Ethiopianist and Rastafari movements, and the green, gold and red adopted by many African flags.",
+  reach:"Fly Addis Ababa to Axum, then drive about 25 km east to Adwa. Pair it with Axum's obelisks. In Addis, the Adwa Victory Memorial in Piassa is an easy first stop.",
+  season:"October to March; Adwa Victory Day is 2 March", bestMonths:[2,2,2,1,1,0,0,0,1,2,2,2],
+  difficulty:"Moderate", level:3, duration:"1 day at Adwa (2–3 with Axum), plus 2–3 h at the Memorial",
+  extraNote:"Verify current regional travel advisories for Tigray before departure. The Adwa Victory Memorial in Piassa, Addis Ababa, opened in 2024 and is open to all visitors.",
+  packing:["Comfortable hiking shoes for the hills","Layers: highland mornings are cool","Sun protection","A local history guide or guidebook","Modest clothing for church visits nearby"],
+  customs:["Adwa is a place of remembrance: speak and behave respectfully","Remove shoes when entering Orthodox churches","Ask before photographing clergy or worshippers","Join Adwa Victory Day celebrations on 2 March if you're there"],
+  storyTitle:"Topographic silhouette of Soloda with patriots' routes",
+  timeline:[
+    {t:"1889",h:"Treaty of Wuchale",p:"A dispute over Article 17, which Italy claimed made Ethiopia a protectorate, sets the stage for war."},
+    {t:"1895",h:"The call to unity",p:"Menelik II's proclamation mobilises men and women from every region; they march north together."},
+    {t:"1 Mar 1896",h:"Victory at Adwa",p:"Ethiopian forces, with Empress Taytu commanding her own troops, decisively defeat the invading army."},
+    {t:"Oct 1896",h:"Independence recognised",p:"The Treaty of Addis Ababa annuls Wuchale and recognises Ethiopia's full sovereignty."},
+    {t:"2024",h:"Adwa Victory Memorial",p:"A national memorial and museum opens at Piassa, the city's zero-kilometre point, in Addis Ababa."}
+  ]
+},
+{
+  id:"gerd", num:5, color:"#5fb0d6", icon:"zap",
+  name:"Grand Ethiopian Renaissance Dam", short:"GERD", place:"Guba, Blue Nile (Abay)",
+  region:"Benishangul-Gumuz Region", zone:"Metekel Zone, Guba", lat:11.21, lng:35.09,
+  elev:640, elevLabel:"Reservoir level ≈ 640 m above sea level",
+  interests:["Pan-African History"],
+  teaser:"Africa's largest hydroelectric dam, built through collective national resolve.",
+  narrative:[
+    "On the Blue Nile, which Ethiopians call the Abay, rises a monumental engineering achievement: the Grand Ethiopian Renaissance Dam. Its roller-compacted concrete wall stands about 145 m high and 1.8 km long, holding back a reservoir of 74 billion cubic metres (74 BCM).",
+    "Construction began in 2011 and was financed largely at home, through bonds and contributions from citizens, workers and the diaspora. Inaugurated in September 2025, its turbines are rated at about 5,150 MW, making it Africa's largest hydroelectric power plant."
+  ],
+  relevance:"GERD is a contemporary symbol of African self-reliance: a sovereign, collectively financed infrastructure project that brings electricity to millions and power to neighbouring countries, built without waiting for outside permission.",
+  reach:"Visits are organised through official regional tourism channels. Travellers typically fly to Assosa or Bahir Dar and continue by organised road transport. Permits are required.",
+  season:"October to February for road access", bestMonths:[2,2,1,1,0,0,0,0,1,2,2,2],
+  difficulty:"Moderate (permit required)", level:3, duration:"1–2 days",
+  extraNote:"Check current permit requirements, tour schedules and photography rules before booking. Restricted areas around the dam must be respected.",
+  packing:["Passport and permit documents","Sun hat and water for the lowland heat","Long trousers and closed shoes for site tours","Insect repellent","A zoom lens, if photography is permitted"],
+  customs:["Photography may be restricted; always ask your official guide","Follow site safety instructions at all times","Greet hosts warmly; Benishangul-Gumuz is home to the Berta, Gumuz and other peoples","Respect local markets and bargaining customs"],
+  storyTitle:"Architectural cross-section of the dam and reservoir",
+  timeline:[
+    {t:"2011",h:"Construction begins",p:"Work starts on the Blue Nile at Guba, about 15 km from the Sudan border."},
+    {t:"Bonds",h:"Built by the people",p:"Citizens at home and abroad buy bonds and contribute salaries, financing the project nationally."},
+    {t:"2020",h:"First filling",p:"The reservoir begins to fill during the rainy season, starting a multi-year filling process."},
+    {t:"2022",h:"First power",p:"The first turbine starts generating electricity for the national grid."},
+    {t:"2025",h:"Inauguration",p:"The completed dam is officially inaugurated in September 2025, doubling national generation capacity."}
+  ]
+},
+{
+  id:"gadaa", num:6, color:"#c9a2e0", icon:"users",
+  name:"Gadaa: Smarter Indigenous Democracy", short:"Gadaa", place:"Yabello / Gumi Gayo, Borena",
+  region:"Oromia Region", zone:"Borena Zone, Yabello", lat:4.89, lng:38.08,
+  elev:1800, elevLabel:"≈ 1,800 m above sea level",
+  interests:["Living Democracy","Pan-African History"],
+  teaser:"A UNESCO-recognised democracy with peaceful transfers of power every eight years.",
+  narrative:[
+    "For more than 500 years, the Oromo people have governed themselves through the Gadaa system. Society is organised into generational grades, each lasting eight years, so every citizen moves through stages of learning, defending, governing and advising.",
+    "Every eight years, power passes peacefully from one Gadaa class to the next. Leaders, including the Abbaa Gadaa, are elected, serve one fixed term, and are held to account by assemblies such as the Gumii Gaayoo, which meets in Borena to review and amend laws under the shade of sacred odaa trees."
+  ],
+  relevance:"Gadaa challenges the Eurocentric story that democracy began only in ancient Greece. It shows that Africa cultivated sophisticated, sustainable democratic institutions, with term limits, checks and balances and peaceful succession, centuries ago.",
+  reach:"Drive south from Addis Ababa via Hawassa to Yabello (about 565 km, 9–10 h), or fly to Hawassa and drive about 5 h.",
+  season:"October to March, and during cultural gatherings", bestMonths:[2,2,2,1,0,1,1,1,1,2,2,2],
+  difficulty:"Moderate", level:3, duration:"3–5 days",
+  extraNote:"Gadaa was inscribed on UNESCO's Representative List of the Intangible Cultural Heritage of Humanity in 2016. Combine with the Borena 'singing wells' and the El Sod crater salt lake.",
+  packing:["Layers for cool nights and warm days","Sun protection and plenty of water","Dust-proof bag for cameras","Cash in small notes for rural areas","A respectful local guide who speaks Afaan Oromoo"],
+  customs:["Ask permission before attending any ceremony or assembly","Greet elders first and with respect","Never photograph people or rituals without consent","Cattle are wealth and identity: don't walk through herds"],
+  storyTitle:"Interactive 8-year Gadaa cycle wheel",
+  timeline:[
+    {t:"500+ yrs",h:"An indigenous constitution",p:"Oromo society develops a system of age-grades, laws and elected leadership, transmitted orally."},
+    {t:"Odaa",h:"Under the sycamore",p:"Assemblies meet under the odaa tree, symbol of peace, democracy and the Oromo nation."},
+    {t:"Every 8 yrs",h:"Gumii Gaayoo",p:"The Borana general assembly gathers to review, debate and amend laws for the coming period."},
+    {t:"Handover",h:"Peaceful transfer",p:"The ruling class hands power to the next elected class in a public ceremony, every eight years."},
+    {t:"2016",h:"UNESCO recognition",p:"The Gada system is inscribed as Intangible Cultural Heritage of Humanity."}
+  ]
+}
+];
+
+const GADAA = [
+  {n:"Dabballee",a:"0–8",p:"Childhood. Children are considered blessed and sacred; the whole community shares responsibility for raising them."},
+  {n:"Gaammee Xiqqaa",a:"8–16",p:"Junior youth. Boys and girls learn household duties, herding small livestock and the stories of their people."},
+  {n:"Gaammee Gurguddaa",a:"16–24",p:"Senior youth. Training in history, law, herding large stock far from home and the skills of defence."},
+  {n:"Kuusa",a:"24–32",p:"Junior warriors. The class elects its own future leaders, who begin learning the work of governance."},
+  {n:"Raaba Doorii",a:"32–40",p:"Senior warriors. Defence of the community; the elected leaders shadow the governing class and prepare to rule."},
+  {n:"Gadaa (Luba)",a:"40–48",p:"The ruling class. The Abbaa Gadaa and council govern for exactly one eight-year term, then must step down."},
+  {n:"Yuba I",a:"48–56",p:"Former rulers hand power over peacefully and become advisers to the new Gadaa class."},
+  {n:"Yuba II",a:"56–64",p:"Senior advisers on law, justice and dispute resolution at assemblies such as the Gumii Gaayoo."},
+  {n:"Yuba III",a:"64–72",p:"Elders who carry oral law and history, and guide the community through reconciliation."},
+  {n:"Gadamojjii",a:"72–80",p:"Honoured retirement from public duties. Elders are consulted for blessings and wisdom."}
+];
+
+/* Approximate country outlines for the vector base map (simplified public-domain boundaries). */
+const GEO = {"ETH":{"type":"Polygon","coordinates":[[[37.90607,14.95943],[38.51295,14.50547],[39.0994,14.74064],[39.34061,14.53155],[40.02625,14.51959],[40.8966,14.11864],[41.1552,13.77333],[41.59856,13.45209],[42.00975,12.86582],[42.35156,12.54223],[42,12.1],[41.66176,11.6312],[41.73959,11.35511],[41.75557,11.05091],[42.31414,11.0342],[42.55493,11.10511],[42.776852,10.926879],[42.55876,10.57258],[42.92812,10.02194],[43.29699,9.54048],[43.67875,9.18358],[46.94834,7.99688],[47.78942,8.003],[44.9636,5.00162],[43.66087,4.95755],[42.76967,4.25259],[42.12861,4.23413],[41.855083,3.918912],[41.1718,3.91909],[40.76848,4.25702],[39.85494,3.83879],[39.559384,3.42206],[38.89251,3.50074],[38.67114,3.61607],[38.43697,3.58851],[38.120915,3.598605],[36.855093,4.447864],[36.159079,4.447864],[35.817448,4.776966],[35.817448,5.338232],[35.298007,5.506],[34.70702,6.59422],[34.25032,6.82607],[34.0751,7.22595],[33.56829,7.71334],[32.95418,7.78497],[33.2948,8.35458],[33.8255,8.37916],[33.97498,8.68456],[33.96162,9.58358],[34.25745,10.63009],[34.73115,10.91017],[34.83163,11.31896],[35.26049,12.08286],[35.86363,12.57828],[36.27022,13.56333],[36.42951,14.42211],[37.59377,14.2131],[37.90607,14.95943]]]},"ERI":{"type":"Polygon","coordinates":[[[42.35156,12.54223],[42.00975,12.86582],[41.59856,13.45209],[41.155194,13.77332],[40.8966,14.11864],[40.026219,14.519579],[39.34061,14.53155],[39.0994,14.74064],[38.51295,14.50547],[37.90607,14.95943],[37.59377,14.2131],[36.42951,14.42211],[36.323189,14.822481],[36.75386,16.291874],[36.85253,16.95655],[37.16747,17.26314],[37.904,17.42754],[38.41009,17.998307],[38.990623,16.840626],[39.26611,15.922723],[39.814294,15.435647],[41.179275,14.49108],[41.734952,13.921037],[42.276831,13.343992],[42.589576,13.000421],[43.081226,12.699639],[42.779642,12.455416],[42.35156,12.54223]]]},"DJI":{"type":"Polygon","coordinates":[[[43.081226,12.699639],[43.317852,12.390148],[43.286381,11.974928],[42.715874,11.735641],[43.145305,11.46204],[42.776852,10.926879],[42.55493,11.10511],[42.31414,11.0342],[41.75557,11.05091],[41.73959,11.35511],[41.66176,11.6312],[42,12.1],[42.35156,12.54223],[42.779642,12.455416],[43.081226,12.699639]]]},"SOM":{"type":"Polygon","coordinates":[[[49.72862,11.5789],[50.25878,11.67957],[50.73202,12.0219],[51.1112,12.02464],[51.13387,11.74815],[51.04153,11.16651],[51.04531,10.6409],[50.83418,10.27972],[50.55239,9.19874],[50.07092,8.08173],[49.4527,6.80466],[48.59455,5.33911],[47.74079,4.2194],[46.56476,2.85529],[45.56399,2.04576],[44.06815,1.05283],[43.13597,0.2922],[42.04157,-0.91916],[41.81095,-1.44647],[41.58513,-1.68325],[40.993,-0.85829],[40.98105,2.78452],[41.855083,3.918912],[42.12861,4.23413],[42.76967,4.25259],[43.66087,4.95755],[44.9636,5.00162],[47.78942,8.003],[48.486736,8.837626],[48.93813,9.451749],[48.938233,9.9735],[48.938491,10.982327],[48.942005,11.394266],[48.948205,11.410617],[49.26776,11.43033],[49.72862,11.5789]]]},"KEN":{"type":"Polygon","coordinates":[[[40.993,-0.85829],[41.58513,-1.68325],[40.88477,-2.08255],[40.63785,-2.49979],[40.26304,-2.57309],[40.12119,-3.27768],[39.80006,-3.68116],[39.60489,-4.34653],[39.20222,-4.67677],[37.7669,-3.67712],[37.69869,-3.09699],[34.07262,-1.05982],[33.903711,-0.95],[33.893569,0.109814],[34.18,0.515],[34.6721,1.17694],[35.03599,1.90584],[34.59607,3.05374],[34.47913,3.5556],[34.005,4.249885],[34.620196,4.847123],[35.298007,5.506],[35.817448,5.338232],[35.817448,4.776966],[36.159079,4.447864],[36.855093,4.447864],[38.120915,3.598605],[38.43697,3.58851],[38.67114,3.61607],[38.89251,3.50074],[39.559384,3.42206],[39.85494,3.83879],[40.76848,4.25702],[41.1718,3.91909],[41.855083,3.918912],[40.98105,2.78452],[40.993,-0.85829]]]},"SSD":{"type":"Polygon","coordinates":[[[33.963393,9.464285],[33.97498,8.68456],[33.8255,8.37916],[33.2948,8.35458],[32.95418,7.78497],[33.56829,7.71334],[34.0751,7.22595],[34.25032,6.82607],[34.70702,6.59422],[35.298007,5.506],[34.620196,4.847123],[34.005,4.249885],[33.39,3.79],[32.68642,3.79232],[31.88145,3.55827],[31.24556,3.7819],[30.83385,3.50917],[29.95349,4.1737],[29.715995,4.600805],[29.159078,4.389267],[28.696678,4.455077],[28.428994,4.287155],[27.979977,4.408413],[27.374226,5.233944],[27.213409,5.550953],[26.465909,5.946717],[26.213418,6.546603],[25.796648,6.979316],[25.124131,7.500085],[25.114932,7.825104],[24.567369,8.229188],[23.88698,8.61973],[24.194068,8.728696],[24.537415,8.917538],[24.794926,9.810241],[25.069604,10.27376],[25.790633,10.411099],[25.962307,10.136421],[26.477328,9.55273],[26.752006,9.466893],[27.112521,9.638567],[27.833551,9.604232],[27.97089,9.398224],[28.966597,9.398224],[29.000932,9.604232],[29.515953,9.793074],[29.618957,10.084919],[29.996639,10.290927],[30.837841,9.707237],[31.352862,9.810241],[31.850716,10.531271],[32.400072,11.080626],[32.314235,11.681484],[32.073892,11.97333],[32.67475,12.024832],[32.743419,12.248008],[33.206938,12.179338],[33.086766,11.441141],[33.206938,10.720112],[33.721959,10.325262],[33.842131,9.981915],[33.824963,9.484061],[33.963393,9.464285]]]},"SDN":{"type":"Polygon","coordinates":[[[33.963393,9.464285],[33.824963,9.484061],[33.842131,9.981915],[33.721959,10.325262],[33.206938,10.720112],[33.086766,11.441141],[33.206938,12.179338],[32.743419,12.248008],[32.67475,12.024832],[32.073892,11.97333],[32.314235,11.681484],[32.400072,11.080626],[31.850716,10.531271],[31.352862,9.810241],[30.837841,9.707237],[29.996639,10.290927],[29.618957,10.084919],[29.515953,9.793074],[29.000932,9.604232],[28.966597,9.398224],[27.97089,9.398224],[27.833551,9.604232],[27.112521,9.638567],[26.752006,9.466893],[26.477328,9.55273],[25.962307,10.136421],[25.790633,10.411099],[25.069604,10.27376],[24.794926,9.810241],[24.537415,8.917538],[24.194068,8.728696],[23.88698,8.61973],[23.805813,8.666319],[23.459013,8.954286],[23.394779,9.265068],[23.55725,9.681218],[23.554304,10.089255],[22.977544,10.714463],[22.864165,11.142395],[22.87622,11.38461],[22.50869,11.67936],[22.49762,12.26024],[22.28801,12.64605],[21.93681,12.58818],[22.03759,12.95546],[22.29658,13.37232],[22.18329,13.78648],[22.51202,14.09318],[22.30351,14.32682],[22.56795,14.94429],[23.02459,15.68072],[23.88689,15.61084],[23.83766,19.58047],[23.85,20],[25,20.00304],[25,22],[29.02,22],[32.9,22],[36.86623,22],[37.18872,21.01885],[36.96941,20.83744],[37.1147,19.80796],[37.48179,18.61409],[37.86276,18.36786],[38.41009,17.998307],[37.904,17.42754],[37.16747,17.26314],[36.85253,16.95655],[36.75389,16.29186],[36.32322,14.82249],[36.42951,14.42211],[36.27022,13.56333],[35.86363,12.57828],[35.26049,12.08286],[34.83163,11.31896],[34.73115,10.91017],[34.25745,10.63009],[33.96162,9.58358],[33.963393,9.464285]]]}};
+
+/* ============================================================
+   ILLUSTRATIONS — inline SVG per destination
+   Elements with data-h="i j" light up for timeline step i or j.
+   ============================================================ */
+const ILL = {
+hadar:()=>`<svg class="ill" viewBox="0 0 600 400" role="img" aria-label="Cross-section of Awash Valley rock layers with Lucy's skeleton in the 3.2 million year layer">
+<defs><linearGradient id="hS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca6"/><stop offset="1" stop-color="#e8b57a"/></linearGradient></defs>
+<rect width="600" height="130" fill="url(#hS)"/>
+<circle cx="500" cy="52" r="24" fill="#fff4d6"/>
+<path d="M0 120 L60 104 L120 112 L170 96 L240 110 L300 100 L380 112 L450 98 L520 108 L600 100 V140 H0Z" fill="#d9a066"/>
+<g data-h="5"><g fill="#4a3424"><path d="M90 104 v-26" stroke="#4a3424" stroke-width="4"/><ellipse cx="90" cy="76" rx="34" ry="7"/></g>
+<g fill="#3a2a1d" transform="translate(300 98)"><circle cx="0" cy="-26" r="4"/><path d="M0 -22 l0 12 l-5 10 M0 -10 l5 10 M0 -18 l-6 6 M0 -18 l6 6" stroke="#3a2a1d" stroke-width="2.4" fill="none"/></g>
+<g fill="#3a2a1d" transform="translate(330 99)"><circle cx="0" cy="-24" r="3.6"/><path d="M0 -20 l0 11 l-5 9 M0 -9 l5 9 M0 -17 l-6 6 M0 -17 l6 6" stroke="#3a2a1d" stroke-width="2.2" fill="none"/></g>
+<g fill="#3a2a1d" transform="translate(356 100)"><circle cx="0" cy="-20" r="3"/><path d="M0 -17 l0 9 l-4 8 M0 -8 l4 8 M0 -14 l-5 5 M0 -14 l5 5" stroke="#3a2a1d" stroke-width="2" fill="none"/></g>
+<path d="M370 92 h60" stroke="#3a2a1d" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M426 88 l6 4 l-6 4" fill="none" stroke="#3a2a1d" stroke-width="1.5"/></g>
+<g data-h="4"><path d="M470 102 l14 -22 l14 22z" fill="#B85042"/><path d="M484 80 v-10" stroke="#3a2a1d" stroke-width="2"/><path d="M484 70 l10 4 l-10 4z" fill="#1B4D3E"/></g>
+<path data-h="3" d="M0 140 L600 130 V188 Q450 196 300 186 T0 192Z" fill="#c98a52"/>
+<path data-h="2" d="M0 192 Q150 182 300 186 T600 188 V240 Q420 250 260 238 T0 244Z" fill="#b5763f"/>
+<path data-h="1" d="M0 244 Q160 234 260 238 T600 240 V304 Q430 314 300 302 T0 308Z" fill="#9c6232"/>
+<path data-h="0" d="M0 308 Q140 298 300 302 T600 304 V400 H0Z" fill="#6f4423"/>
+<g fill="#7a4d2a" opacity=".5"><circle cx="60" cy="170" r="2"/><circle cx="210" cy="160" r="1.6"/><circle cx="420" cy="172" r="2"/><circle cx="140" cy="220" r="1.8"/><circle cx="380" cy="214" r="1.6"/><circle cx="520" cy="226" r="2"/><circle cx="90" cy="350" r="2.2"/><circle cx="460" cy="360" r="2"/><circle cx="260" cy="380" r="1.6"/></g>
+<g data-h="3" transform="translate(150 164)"><path d="M0 8 q0 -14 14 -14 q14 0 14 14 l-4 6 h-20z" fill="#efe2c8" stroke="#5a3a20"/><circle cx="9" cy="4" r="2.4" fill="#5a3a20"/><circle cx="19" cy="4" r="2.4" fill="#5a3a20"/></g>
+<g data-h="2" transform="translate(420 208)"><path d="M0 0 q20 18 40 0 l-4 8 q-16 12 -32 0z" fill="#efe2c8" stroke="#5a3a20"/><path d="M6 4 v4 M12 7 v4 M18 8 v4 M24 8 v4 M30 6 v4" stroke="#5a3a20"/></g>
+<g data-h="1" transform="translate(230 248)" stroke="#f3e6cc" stroke-width="3.2" stroke-linecap="round" fill="none">
+<circle cx="20" cy="6" r="7" fill="#f3e6cc" stroke="none"/><path d="M20 14 v22"/><path d="M12 18 h16 M11 23 h18 M12 28 h16"/><path d="M14 40 q6 -6 12 0"/><path d="M20 16 l-14 14 l-4 12 M20 16 l14 14 l3 12"/><path d="M16 40 l-4 16 M24 40 l4 16"/></g>
+<g font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#fff8ea">
+<text data-h="3" x="584" y="166" text-anchor="end">160,000 years</text>
+<text data-h="2" x="584" y="222" text-anchor="end">2.8 million</text>
+<text data-h="1" x="584" y="278" text-anchor="end">3.2 million · Lucy</text>
+<text data-h="0" x="584" y="360" text-anchor="end">3.4 million</text></g>
+</svg>`,
+danakil:()=>`<svg class="ill" viewBox="0 0 600 400" role="img" aria-label="Rift diagram of the Danakil Depression: salt flats, Dallol springs, Erta Ale volcano and diverging plates">
+<defs><linearGradient id="dS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a35e"/><stop offset="1" stop-color="#f7d39a"/></linearGradient>
+<radialGradient id="dL"><stop offset="0" stop-color="#ffe27a"/><stop offset=".5" stop-color="#ff7a2e"/><stop offset="1" stop-color="#b52a1a" stop-opacity="0"/></radialGradient>
+<linearGradient id="dM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a2a"/><stop offset="1" stop-color="#7a1c12"/></linearGradient></defs>
+<rect width="600" height="200" fill="url(#dS)"/>
+<path d="M0 120 L70 90 L120 104 L160 130 V200 H0Z M600 110 L540 80 L500 96 L460 132 V200 H600Z" fill="#a8693d"/>
+<g data-h="3"><path d="M430 150 L480 92 L500 92 L550 150Z" fill="#3a2a24"/><ellipse cx="490" cy="94" rx="16" ry="5" fill="url(#dL)"/><circle cx="490" cy="84" r="20" fill="url(#dL)" opacity=".6"/><path d="M488 76 q-8 -18 4 -30 q-6 14 6 24" fill="#8c8c8c" opacity=".5"/></g>
+<path data-h="1" d="M120 150 Q300 140 470 150 V178 H120Z" fill="#f4efe2"/>
+<path data-h="1" d="M120 160 h350 M140 168 h310" stroke="#ddd4c0" stroke-width="1.5"/>
+<g data-h="2"><ellipse cx="250" cy="152" rx="40" ry="9" fill="#e9d23a"/><ellipse cx="262" cy="151" rx="18" ry="4.5" fill="#56c27a"/><ellipse cx="226" cy="154" rx="10" ry="3" fill="#ff9a3a"/><ellipse cx="300" cy="154" rx="12" ry="3.5" fill="#cfe85a"/><circle cx="262" cy="150" r="2" fill="#fff"/></g>
+<g data-h="4" fill="#4a2e1f"><g transform="translate(330 150)"><ellipse cx="0" cy="-12" rx="14" ry="6"/><path d="M-9 -8 l-2 12 M-4 -8 l-1 12 M5 -8 l1 12 M9 -8 l2 12" stroke="#4a2e1f" stroke-width="2"/><path d="M11 -14 q7 -10 3 -16 q5 -1 5 4" stroke="#4a2e1f" stroke-width="2.5" fill="none"/><rect x="-8" y="-24" width="14" height="6" fill="#f4efe2" stroke="#4a2e1f"/></g>
+<g transform="translate(368 151)"><ellipse cx="0" cy="-12" rx="13" ry="6"/><path d="M-8 -8 l-2 12 M-4 -8 l-1 12 M5 -8 l1 12 M8 -8 l2 12" stroke="#4a2e1f" stroke-width="2"/><path d="M10 -14 q7 -10 3 -16 q5 -1 5 4" stroke="#4a2e1f" stroke-width="2.5" fill="none"/><rect x="-7" y="-23" width="13" height="6" fill="#f4efe2" stroke="#4a2e1f"/></g>
+<g transform="translate(398 150)"><circle cx="0" cy="-22" r="3"/><path d="M0 -19 v10 l-3 9 M0 -9 l3 9 M0 -16 l6 -2" stroke="#4a2e1f" stroke-width="2" fill="none"/></g></g>
+<rect y="178" width="600" height="222" fill="#5a3c2c"/>
+<path d="M0 178 H600 V200 H0Z" fill="#7a5238"/>
+<path data-h="0" d="M240 400 Q260 300 300 220 Q340 300 360 400Z" fill="url(#dM)"/>
+<path data-h="0" d="M300 220 Q300 200 292 182" stroke="#ff7a2e" stroke-width="4" fill="none"/>
+<g data-h="0" fill="none" stroke="#fff3d0" stroke-width="3" stroke-linecap="round">
+<path d="M220 300 h-120"/><path d="M110 290 l-12 10 l12 10"/>
+<path d="M380 300 h120"/><path d="M490 290 l12 10 l-12 10"/>
+<path d="M300 380 v-4"/></g>
+<g font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#fff3d0">
+<text data-h="0" x="40" y="340">Nubian plate</text><text data-h="0" x="560" y="340" text-anchor="end">Arabian plate</text>
+<text data-h="0" x="300" y="268" text-anchor="middle" fill="#2a120a">magma</text>
+<text data-h="2" x="250" y="132" text-anchor="middle" fill="#3a2414">Dallol</text>
+<text data-h="3" x="490" y="40" text-anchor="middle" fill="#3a2414">Erta Ale</text>
+<text x="300" y="214" text-anchor="middle" fill="#f4d9b0" font-size="12">−125 m · below sea level</text></g>
+<path d="M0 100 H600" stroke="#2d6f8f" stroke-dasharray="6 6" stroke-width="1.5"/>
+<text x="10" y="94" font-family="Plus Jakarta Sans,sans-serif" font-size="12" fill="#2d4f5f">sea level</text>
+</svg>`,
+kaffa:()=>`<svg class="ill" viewBox="0 0 600 400" role="img" aria-label="Wild coffee forest of Kaffa flowing into a coffee ceremony with a jebena pot">
+<defs><linearGradient id="kS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9df"/><stop offset="1" stop-color="#b9d3c0"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#kS)"/>
+<g data-h="0 4"><path d="M0 170 Q80 110 170 150 T340 140 T520 150 T600 130 V400 H0Z" fill="#2f6b55"/>
+<g fill="#1B4D3E"><circle cx="60" cy="150" r="40"/><circle cx="120" cy="130" r="46"/><circle cx="190" cy="150" r="38"/><circle cx="270" cy="128" r="44"/><circle cx="340" cy="146" r="36"/><circle cx="420" cy="126" r="46"/><circle cx="500" cy="144" r="40"/><circle cx="570" cy="128" r="42"/></g>
+<path d="M0 210 Q150 180 300 205 T600 200 V400 H0Z" fill="#245a47"/></g>
+<circle data-h="4" cx="300" cy="140" r="120" fill="none" stroke="#D4AF37" stroke-width="2" stroke-dasharray="3 7"/>
+<text data-h="4" x="300" y="36" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#1B4D3E">Kaffa Biosphere Reserve</text>
+<path data-h="2" d="M120 260 C220 240 260 300 360 280 S520 250 590 270" stroke="#e8d8b4" stroke-width="10" fill="none" stroke-linecap="round" opacity=".85"/>
+<text data-h="2" x="590" y="300" text-anchor="end" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="#f3ead2">to Yemen and the world</text>
+<g data-h="0"><path d="M70 400 C80 340 110 300 150 250" stroke="#4a2e1f" stroke-width="6" fill="none"/>
+<g fill="#3e8e5e"><ellipse cx="120" cy="300" rx="26" ry="10" transform="rotate(-30 120 300)"/><ellipse cx="96" cy="330" rx="24" ry="9" transform="rotate(20 96 330)"/><ellipse cx="146" cy="270" rx="22" ry="9" transform="rotate(-50 146 270)"/><ellipse cx="80" cy="366" rx="24" ry="9" transform="rotate(-20 80 366)"/></g>
+<g fill="#c8312b"><circle cx="108" cy="312" r="6"/><circle cx="118" cy="318" r="6"/><circle cx="112" cy="324" r="5.5"/><circle cx="90" cy="348" r="6"/><circle cx="100" cy="352" r="5.5"/><circle cx="138" cy="284" r="5.5"/></g></g>
+<g data-h="1" fill="#f0e6d2" stroke="#4a3424" stroke-width="1.5"><g transform="translate(220 230)"><ellipse cx="0" cy="0" rx="18" ry="9"/><circle cx="18" cy="-8" r="6"/><path d="M20 -14 l4 -8 M16 -14 l-2 -8" fill="none"/><path d="M-10 6 l-2 12 M-4 7 v12 M6 7 v12 M12 6 l2 12" fill="none"/></g>
+<g transform="translate(262 222) scale(-1 1)"><ellipse cx="0" cy="0" rx="16" ry="8"/><circle cx="16" cy="-12" r="5.5"/><path d="M18 -17 l4 -8 M14 -17 l-2 -8" fill="none"/><path d="M-9 6 l-4 11 M-3 6 v12 M5 6 v12 M11 6 l3 11" fill="none"/></g></g>
+<g data-h="1" transform="translate(300 236)" fill="#3a2414"><circle cx="0" cy="-30" r="6"/><path d="M0 -24 v20 l-6 16 M0 -4 l6 16 M0 -18 l10 -8 M0 -18 l-8 4" stroke="#3a2414" stroke-width="3" fill="none"/><path d="M10 -26 l2 -22" stroke="#3a2414" stroke-width="2"/></g>
+<g data-h="3"><ellipse cx="470" cy="372" rx="110" ry="14" fill="#1a3d31"/>
+<path d="M440 300 q-30 10 -30 44 q0 26 30 28 h20 q30 -2 30 -28 q0 -34 -30 -44z" fill="#2a1a12"/><path d="M445 300 l-4 -40 h18 l-4 40" fill="#2a1a12"/><path d="M459 268 q24 4 22 36" fill="none" stroke="#2a1a12" stroke-width="5"/><path d="M441 262 q-14 -4 -18 -12" fill="none" stroke="#2a1a12" stroke-width="4"/>
+<path d="M412 320 q48 12 96 0" stroke="#D4AF37" stroke-width="3" fill="none"/>
+<g fill="#fffaf0" stroke="#7a5238"><path d="M510 350 h22 l-3 18 h-16z"/><path d="M538 352 h20 l-3 16 h-14z"/><path d="M372 352 h20 l-3 16 h-14z"/></g>
+<path d="M446 250 q-8 -14 2 -26 q8 -12 0 -24 M458 252 q8 -12 -2 -24" stroke="#fff" stroke-width="2.5" fill="none" opacity=".75"/></g>
+</svg>`,
+adwa:()=>`<svg class="ill draw" viewBox="0 0 600 400" role="img" aria-label="Silhouette of Mount Soloda at dawn with golden routes of patriots converging at Adwa">
+<defs><linearGradient id="aS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1712"/><stop offset=".55" stop-color="#B85042"/><stop offset="1" stop-color="#e8a24f"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#aS)"/>
+<circle cx="300" cy="250" r="70" fill="#f7cf6a" opacity=".9"/>
+<path d="M0 260 L60 200 L90 214 L130 150 L150 150 L170 196 L220 176 L250 120 L262 92 L274 92 L288 124 L320 178 L360 160 L390 104 L404 104 L420 160 L470 190 L520 140 L560 180 L600 160 V400 H0Z" fill="#2a120d"/>
+<path d="M0 300 Q150 270 300 296 T600 286 V400 H0Z" fill="#170a07"/>
+<text x="268" y="80" text-anchor="middle" font-family="Playfair Display,serif" font-size="15" font-style="italic" fill="#f7e3b0">Soloda</text>
+<g data-h="1 2" fill="none" stroke="#D4AF37" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9">
+<path class="trail" d="M10 392 C120 360 200 340 300 318"/>
+<path class="trail" d="M590 392 C480 360 400 340 300 318"/>
+<path class="trail" d="M300 400 C296 370 302 340 300 318"/>
+<path class="trail" d="M0 330 C100 330 220 326 300 318"/>
+<path class="trail" d="M600 330 C500 332 380 326 300 318"/></g>
+<g data-h="2"><circle cx="300" cy="318" r="14" fill="#D4AF37"/><path d="M300 308 l3 7 h7 l-6 4 l2 7 l-6 -4 l-6 4 l2 -7 l-6 -4 h7z" fill="#2a120d"/></g>
+<g data-h="0" transform="translate(40 40)"><rect width="46" height="56" rx="4" fill="#f3e6cc"/><path d="M8 14 h30 M8 22 h30 M8 30 h22 M8 38 h26" stroke="#7a4b2a" stroke-width="2"/><text x="23" y="74" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" fill="#f3e6cc">1889</text></g>
+<g data-h="3" transform="translate(514 40)"><path d="M23 0 l23 8 v18 q0 22 -23 32 q-23 -10 -23 -32 v-18z" fill="#1B4D3E" stroke="#D4AF37" stroke-width="2"/><path d="M13 26 l7 7 l14 -14" stroke="#D4AF37" stroke-width="3" fill="none"/><text x="23" y="74" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" fill="#f3e6cc">1896</text></g>
+<g data-h="4" transform="translate(500 312)"><rect x="0" y="20" width="70" height="26" fill="#3a2a24" stroke="#D4AF37"/><path d="M10 20 v-16 h50 v16" fill="#4a3a32" stroke="#D4AF37"/><text x="35" y="38" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="10" fill="#D4AF37">00 KM</text></g>
+<g fill="#1B4D3E"><rect x="20" y="360" width="60" height="6"/></g><g fill="#D4AF37"><rect x="20" y="366" width="60" height="6"/></g><g fill="#B85042"><rect x="20" y="372" width="60" height="6"/></g>
+</svg>`,
+gerd:()=>`<svg class="ill" viewBox="0 0 600 400" role="img" aria-label="Cross-section of the GERD: reservoir, dam wall, turbines and power lines">
+<defs><linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe6f2"/><stop offset="1" stop-color="#eef4f0"/></linearGradient>
+<linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8fbf"/><stop offset="1" stop-color="#0f3550"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#gS)"/>
+<path d="M0 360 L0 120 Q40 112 80 124 L80 360Z" fill="#7a6a4a" opacity=".4"/>
+<path data-h="2" d="M0 120 H262 L262 330 Q130 350 0 340Z" fill="url(#gW)"/>
+<path data-h="2" d="M20 140 h60 M110 150 h80 M40 180 h50 M140 200 h70" stroke="#9fd0ea" stroke-width="2" opacity=".6"/>
+<path data-h="0" d="M262 100 L282 100 L380 340 L262 340Z" fill="#c9c4b8" stroke="#8a8478" stroke-width="2"/>
+<path data-h="0" d="M262 100 h20" stroke="#6a655b" stroke-width="6"/>
+<g data-h="0" stroke="#aaa497"><path d="M272 140 h30 M272 180 h46 M272 220 h62 M272 260 h78 M272 300 h94"/></g>
+<path data-h="3" d="M262 290 C300 300 330 320 360 322" stroke="#3a8fbf" stroke-width="8" fill="none"/>
+<g data-h="3"><rect x="360" y="296" width="74" height="44" fill="#4a5560"/><g fill="#D4AF37" stroke="#2a3138" stroke-width="2"><circle cx="380" cy="318" r="10"/><circle cx="414" cy="318" r="10"/></g><path d="M380 308 v20 M370 318 h20 M414 308 v20 M404 318 h20" stroke="#2a3138" stroke-width="2"/></g>
+<path d="M434 336 Q500 330 600 344 V400 H0 V340 L380 340Z" fill="#5b4a32"/>
+<path d="M434 334 Q520 326 600 338" stroke="#3a8fbf" stroke-width="6" fill="none"/>
+<g data-h="4" stroke="#3a3f44" stroke-width="2.5" fill="none"><path d="M470 300 l12 -70 l12 70 M474 276 h16 M478 252 h8 M466 240 h32"/><path d="M548 300 l12 -70 l12 70 M552 276 h16 M556 252 h8 M544 240 h32"/>
+<path d="M434 300 Q452 246 466 240 M498 240 Q522 252 544 240 M576 240 Q590 246 600 252" stroke-width="1.5"/></g>
+<g data-h="1 4"><g fill="#f4efe2" stroke="#5b4a32"><path d="M470 120 h30 v22 h-30z M466 120 l19 -14 l19 14"/><path d="M520 110 h26 v20 h-26z M516 110 l17 -12 l17 12"/><path d="M560 124 h28 v20 h-28z M556 124 l18 -12 l18 12"/></g>
+<g fill="#ffd34d"><rect x="480" y="126" width="8" height="8"/><rect x="528" y="116" width="8" height="8"/><rect x="570" y="130" width="8" height="8"/></g></g>
+<g font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600">
+<text data-h="2" x="130" y="250" text-anchor="middle" fill="#e6f4fb">74 billion m³</text>
+<text data-h="0" x="300" y="90" fill="#3a3f44">145 m dam wall</text>
+<text data-h="3" x="397" y="290" text-anchor="middle" fill="#3a3f44">turbines</text>
+<text data-h="4" x="530" y="96" text-anchor="middle" fill="#3a3f44">homes and industry</text></g>
+</svg>`,
+gadaa:()=>`<svg class="ill" viewBox="0 0 600 400" role="img" aria-label="Elders gathered under a sacred odaa tree on the Borena plains">
+<defs><linearGradient id="oS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c27a"/><stop offset="1" stop-color="#f8e3b8"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#oS)"/>
+<circle cx="470" cy="120" r="40" fill="#fff2cf"/>
+<path d="M0 290 Q150 270 300 286 T600 280 V400 H0Z" fill="#b9874e"/>
+<path d="M0 320 Q200 300 400 318 T600 314 V400 H0Z" fill="#8a5f34"/>
+<g data-h="1"><path d="M290 300 C292 250 286 220 270 196 M300 300 C302 250 310 214 330 190 M296 260 C280 240 250 236 230 230" stroke="#3a2414" stroke-width="10" fill="none" stroke-linecap="round"/>
+<g fill="#1B4D3E"><ellipse cx="300" cy="150" rx="170" ry="60"/><ellipse cx="220" cy="170" rx="80" ry="40"/><ellipse cx="380" cy="168" rx="90" ry="40"/><ellipse cx="300" cy="118" rx="110" ry="40" fill="#24604d"/></g></g>
+<g data-h="2 3" fill="#2a1a12">${[150,190,230,370,410,450].map((x,i)=>`<g transform="translate(${x} ${300+(i%2)*4})"><circle cx="0" cy="-36" r="7"/><path d="M-12 0 q0 -28 12 -28 q12 0 12 28z"/><path d="M0 -44 a9 3 0 1 0 0.1 0" fill="#f3e6cc"/></g>`).join('')}</g>
+<g data-h="3" transform="translate(300 302)"><circle cx="0" cy="-40" r="8" fill="#2a1a12"/><path d="M-14 0 q0 -32 14 -32 q14 0 14 32z" fill="#f3e6cc" stroke="#2a1a12"/><path d="M0 -48 l-8 -10 h16z" fill="#D4AF37"/><path d="M14 -24 l12 -30" stroke="#2a1a12" stroke-width="3"/></g>
+<g data-h="0 4" font-family="Plus Jakarta Sans,sans-serif" font-size="13" font-weight="600" fill="#3a2414"><text x="300" y="378" text-anchor="middle">Odaa: the sycamore of peace and assembly</text></g>
+<g data-h="4"><circle cx="540" cy="350" r="26" fill="none" stroke="#1B4D3E" stroke-width="2"/><text x="540" y="355" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" font-weight="700" fill="#1B4D3E">2016</text></g>
+</svg>`
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s=>document.querySelector(s), $$ = s=>[...document.querySelectorAll(s)];
+const byId = id=>DESTINATIONS.find(d=>d.id===id);
+const ico = n=>`<i data-lucide="${n}"></i>`;
+const icons = ()=>{try{window.lucide&&lucide.createIcons({icons:lucide.icons})}catch(e){}};
+const coord = d=>`${Math.abs(d.lat).toFixed(2)}° ${d.lat>=0?"N":"S"}, ${Math.abs(d.lng).toFixed(2)}° ${d.lng>=0?"E":"W"}`;
+const MONTHS = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+const MONTHS_L = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const meter = l=>`<div class="meter" aria-label="Difficulty ${l} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=l?"f":""}"></i>`).join("")}</div>`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const go = id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:reduce?"auto":"smooth"})};
+let toastT;
+const toast = msg=>{const t=$("#toast");t.querySelector("span").textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)};
+
+/* trip state (one viewer's convenience only) */
+let trip = [];
+try{trip = JSON.parse(localStorage.getItem("ve-trip")||"[]").filter(byId)}catch(e){}
+const saveTrip = ()=>{try{localStorage.setItem("ve-trip",JSON.stringify(trip))}catch(e){}};
+const inTrip = id=>trip.includes(id);
+function toggleTrip(id,force){
+  const has=inTrip(id), want=force===undefined?!has:force;
+  if(want&&!has)trip.push(id); if(!want&&has)trip=trip.filter(x=>x!==id);
+  saveTrip(); syncTrip();
+  if(want!==has)toast(want?`${byId(id).short} added to your trip`:`${byId(id).short} removed from your trip`);
+}
+function syncTrip(){
+  $("#tripCount").textContent=trip.length; $("#fabCount").textContent=trip.length;
+  const b=$("#tripBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  $$("[data-trip]").forEach(el=>{const on=inTrip(el.dataset.trip);el.classList.toggle("on",on);el.setAttribute("aria-pressed",on);el.innerHTML=on?`${ico("check")}In my trip`:`${ico("plus")}Add to trip`});
+  if($("#trip").open)renderTrip();
+  icons();
+}
+
+/* button ripple-light follows pointer */
+document.addEventListener("pointermove",e=>{const b=e.target.closest&&e.target.closest(".btn");if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty("--mx",`${e.clientX-r.left}px`);b.style.setProperty("--my",`${e.clientY-r.top}px`)});
+
+/* ============================================================
+   HERO quick-jump + footer nav
+   ============================================================ */
+$("#jump").innerHTML = DESTINATIONS.map(d=>`<button type="button" data-go="${d.id}"><span class="n">${ico(d.icon)}${d.num}</span><span class="t">${d.short}</span><span class="r">${d.region}</span></button>`).join("");
+$("#footNav").innerHTML = DESTINATIONS.map(d=>`<a href="#${d.id}">${d.short}</a>`).join("")+`<a href="#map-sec">Map</a><a href="#explorer">Explorer</a>`;
+
+/* ============================================================
+   EXPLORER
+   ============================================================ */
+let filter="All";
+try{const f=localStorage.getItem("ve-filter");if(f&&(f==="All"||INTERESTS.includes(f)))filter=f}catch(e){}
+function renderFilters(){
+  $("#filters").innerHTML=["All",...INTERESTS].map(f=>{const n=f==="All"?DESTINATIONS.length:DESTINATIONS.filter(d=>d.interests.includes(f)).length;return `<button type="button" class="btn ${f===filter?"on":""}" data-filter="${f}" aria-pressed="${f===filter}">${f}<small>${n}</small></button>`}).join("");
+}
+function cardHTML(d){
+  return `<article class="card" style="view-transition-name:card-${d.id}">
+    <div class="top">${ILL[d.illustration||d.id]()}<span class="num">${d.num}</span></div>
+    <div class="in">
+      <h3>${d.short}: ${d.name.replace(/^Gadaa: /,"")}</h3>
+      <div class="meta"><span>${ico("map-pin")}${d.region}</span><span>${ico("mountain")}${d.elev>0?d.elev.toLocaleString()+" m":d.elev+" m"}</span><span>${ico("calendar-days")}${d.season.split(/;|,/)[0].replace(" only","")}</span></div>
+      <p>${d.teaser}</p>
+      <div class="tags">${d.interests.map(i=>`<span class="tag">${i}</span>`).join("")}</div>
+      <div class="acts">
+        <button type="button" class="btn em" data-go="${d.id}">Explore${ico("arrow-right")}</button>
+        <button type="button" class="btn ghost" data-map="${d.id}" aria-label="Show ${d.short} on the map">${ico("map")}Map</button>
+        <button type="button" class="btn ghost" data-guide="${d.id}">${ico("info")}Guide</button>
+        <button type="button" class="btn ghost" data-trip="${d.id}"></button>
+      </div>
+    </div></article>`;
+}
+function renderCards(){
+  const list=DESTINATIONS.filter(d=>filter==="All"||d.interests.includes(filter));
+  $("#cards").innerHTML=list.length?list.map(cardHTML).join(""):`<p class="empty">No destinations match yet.</p>`;
+  $$("#cards .top svg").forEach(v=>v.setAttribute("preserveAspectRatio","xMidYMid slice"));
+  syncTrip();
+}
+function setFilter(f){
+  filter=f; try{localStorage.setItem("ve-filter",f)}catch(e){}
+  const run=()=>{renderFilters();renderCards();icons()};
+  if(document.startViewTransition&&!reduce)document.startViewTransition(run);else run();
+  if(window._map)highlightPins();
+}
+
+/* ============================================================
+   DESTINATION SECTIONS
+   ============================================================ */
+function extraHTML(d){
+  if(d.id==="danakil")return `<div class="extra rv"><h3>Elevation and depth comparison</h3><p class="lead">Drag the slider from the roof of the world down to the floor of the Danakil.</p><div class="elev" id="elev"></div></div>`;
+  if(d.id==="kaffa")return `<div class="extra rv"><h3>The three rounds of the coffee ceremony</h3><p class="lead">Tap each round. Guests traditionally stay for all three.</p><div class="rounds" id="rounds"></div>
+    <div class="ceremony"><span>${ico("sparkles")}Wash green beans</span>${ico("arrow-right")}<span>${ico("flame")}Roast over coals</span>${ico("arrow-right")}<span>${ico("droplets")}Brew in the jebena</span>${ico("arrow-right")}<span>${ico("heart-handshake")}Share with incense</span></div></div>`;
+  if(d.id==="gerd")return `<div class="extra rv"><h3>Inside the dam</h3><p class="lead">Tap the numbered hotspots on the cross-section above, or the cards below.</p><div class="hs-panel" id="hsPanel"></div></div>`;
+  if(d.id==="gadaa")return `<div class="extra rv"><h3>The Gadaa cycle wheel</h3><p class="lead">Ten grades of eight years each. Tap a segment, use the arrows, or play the cycle.</p><div class="gadaa"><svg class="wheel" id="wheel" viewBox="-20 -20 560 560" role="group" aria-label="Gadaa cycle wheel"></svg><div class="ginfo" id="ginfo" aria-live="polite"></div></div>
+    <p class="note">${ico("info")}Grade names and ages vary between Oromo communities; shown here in a simplified Borana form.</p></div>`;
+  return "";
+}
+function sectionHTML(d,i){
+  const dark=i%2===1, flip=i%2===1;
+  return `<section class="band dest ${dark?"dark":"light"} ${flip?"flip":""}" id="${d.id}" aria-labelledby="${d.id}-h" data-dest="${d.id}">
+  <div class="wrap">
+    <div class="head rv"><div class="bignum" aria-hidden="true">${d.num}</div><div><div class="kicker">${ico(d.icon)}${d.place}</div><h2 id="${d.id}-h">${d.name}</h2><p class="sub">${d.teaser}</p></div></div>
+    <div class="geo rv" aria-label="Geolocation badge">
+      <div>${ico("map-pin")}<span><small>Region</small><b>${d.region}</b></span></div>
+      <div>${ico("landmark")}<span><small>City / zone</small><b>${d.zone}</b></span></div>
+      <div>${ico("navigation")}<span><small>GPS</small><b>${coord(d)}</b></span></div>
+      <div>${ico(d.elev<0?"arrow-down":"mountain-snow")}<span><small>${d.elev<0?"Depth":"Elevation"}</small><b>${d.elevLabel}</b></span></div>
+    </div>
+    <div class="cols">
+      <div class="story rv">
+        <div class="pic" id="pic-${d.id}">${ILL[d.illustration||d.id]()}${d.id==="gerd"?gerdHotspots():""}</div>
+        <div class="cap">${ico("scroll-text")}${d.storyTitle}</div>
+        <div class="tl" role="tablist" aria-label="${d.short} timeline">${d.timeline.map((s,k)=>`<button type="button" role="tab" data-tl="${d.id}" data-k="${k}" aria-selected="false"><b>${s.t}</b>${s.h}</button>`).join("")}</div>
+        <div class="tl-detail" id="tld-${d.id}"><h4>Tap a moment in time</h4><p>Each step lights up its part of the illustration.</p></div>
+      </div>
+      <div>
+        <div class="narr rv">${d.narrative.map(p=>`<p>${p}</p>`).join("")}</div>
+        <div class="callout rv"><h4>${ico("globe")}Black history &amp; global relevance</h4><p>${d.relevance}</p></div>
+        <div class="guide rv">
+          <h4>Visit guide ${d.id!=="gadaa"&&d.id!=="kaffa"?"":""}<span class="chip">${ico("calendar-days")}${d.season.split(";")[0]}</span></h4>
+          <dl>
+            <div class="w"><dt>${ico("plane")}Getting there</dt><dd>${d.reach}</dd></div>
+            <div><dt>${ico("sun")}Best season</dt><dd>${d.season}</dd></div>
+            <div><dt>${ico("clock")}Recommended time</dt><dd>${d.duration}</dd></div>
+            <div class="w"><dt>${ico("gauge")}Difficulty and accessibility</dt><dd>${d.difficulty}${meter(d.level)}</dd></div>
+          </dl>
+          <div class="acts">
+            <button type="button" class="btn gold" data-guide="${d.id}">${ico("backpack")}Packing &amp; customs</button>
+            <button type="button" class="btn ghost" data-map="${d.id}">${ico("map")}View on map</button>
+            <button type="button" class="btn ghost" data-trip="${d.id}"></button>
+          </div>
+        </div>
+        <p class="note">${ico("info")}${d.extraNote}</p>
+      </div>
+    </div>
+    ${extraHTML(d)}
+  </div></section>`;
+}
+const GERD_HS=[
+  {x:22,y:56,b:"74 BCM",s:"Reservoir",p:"About 74 billion cubic metres of Blue Nile water, a lake stretching well over 100 km upstream.",h:2},
+  {x:50,y:30,b:"145 m",s:"Main dam wall",p:"A roller-compacted concrete gravity dam about 145 m high and 1.8 km long.",h:0},
+  {x:66,y:80,b:"5,150 MW",s:"Turbines",p:"Powerhouses at the foot of the dam convert falling water into electricity for the grid.",h:3},
+  {x:88,y:34,b:"Millions",s:"Homes and industry",p:"Power for households, factories and exports to neighbouring countries across the region.",h:4}
+];
+function gerdHotspots(){return GERD_HS.map((h,i)=>`<button type="button" class="hs" style="left:${h.x}%;top:${h.y}%" data-hs="${i}" aria-label="${h.s}">${i+1}</button>`).join("")}
+
+$("#dests").innerHTML = DESTINATIONS.map(sectionHTML).join("");
+
+/* timeline + illustration highlight */
+function setStep(id,k){
+  const d=byId(id), s=d.timeline[k], svg=$(`#pic-${id} .ill`);
+  $$(`[data-tl="${id}"]`).forEach(b=>{const on=+b.dataset.k===k;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);if(on){const tl=b.parentElement;const l=b.offsetLeft-tl.offsetLeft-20;if(l<tl.scrollLeft||l+b.offsetWidth+40>tl.scrollLeft+tl.clientWidth)tl.scrollTo({left:l,behavior:reduce?"auto":"smooth"})}});
+  const det=$(`#tld-${id}`); det.innerHTML=`<h4>${s.t} · ${s.h}</h4><p>${s.p}</p>`; det.classList.remove("swap"); void det.offsetWidth; det.classList.add("swap");
+  if(svg){const hits=svg.querySelectorAll(`[data-h~="${k}"]`);svg.classList.toggle("lo",hits.length>0);svg.querySelectorAll("[data-h]").forEach(n=>n.classList.toggle("hi",n.matches(`[data-h~="${k}"]`)))}
+}
+
+/* ============================================================
+   ELEVATION SLIDER
+   ============================================================ */
+const PEAKS=[
+  {n:"Mount Everest (Nepal/China)",a:8849},{n:"Ras Dashen, Ethiopia's highest",a:4550},
+  {n:"Addis Ababa",a:2355},{n:"Bonga, Kaffa",a:1700},{n:"Sea level",a:0},{n:"Dallol, Danakil",a:-125}
+];
+const yPct=a=>a>=0?6+(1-a/9000)*68:74+(-a/125)*18; // below sea level exaggerated
+function buildElev(){
+  const el=$("#elev"); if(!el)return;
+  const pts=[[0,8849],[6,8849],[9,2000],[16,1500],[24,3000],[30,4550],[35,3400],[42,2355],[52,2600],[60,1700],[68,900],[76,300],[82,0],[88,-125],[94,0],[100,600]];
+  const poly=pts.map(([x,a])=>`${x*10},${yPct(a)*5}`).join(" ");
+  el.innerHTML=`<div class="stage">
+    <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3efe6"/><stop offset=".12" stop-color="#7d8a7a"/><stop offset=".45" stop-color="#1B4D3E"/><stop offset=".75" stop-color="#8a5a32"/><stop offset="1" stop-color="#B85042"/></linearGradient></defs>
+      <rect x="0" y="${yPct(0)*5}" width="1000" height="${500-yPct(0)*5}" fill="#0f3550" opacity=".25"/>
+      <polygon points="0,500 ${poly} 1000,500" fill="url(#eg)" opacity=".9"/>
+      <polygon points="0,500 0,${yPct(8849)*5} 60,${yPct(8849)*5} 90,${yPct(2000)*5} 90,500" fill="#0f1115" opacity=".45"/>
+    </svg>
+    ${PEAKS.map(p=>`<div class="mark ${p.a===0?"sea":""}" style="top:${yPct(p.a)}%"><span>${p.n} · ${p.a.toLocaleString()} m</span></div>`).join("")}
+    <div class="probe" id="probe"><b id="probeL"></b></div>
+    <div class="scale-note">Below sea level drawn 10× deeper for clarity</div>
+  </div>
+  <div class="ctrl"><label for="elevR" class="sr" style="position:absolute;left:-9999px">Altitude in metres</label><input type="range" id="elevR" min="-125" max="8849" step="1" value="4550" aria-describedby="elevSays"><div class="read" id="elevRead"></div></div>
+  <div class="presets">${PEAKS.map(p=>`<button type="button" class="btn ghost" data-alt="${p.a}">${p.n.split(" (")[0].split(",")[0]}</button>`).join("")}</div>
+  <p class="says" id="elevSays"></p>`;
+  const r=$("#elevR");
+  const upd=()=>{const a=+r.value;$("#probe").style.top=yPct(a)+"%";$("#probeL").textContent=`${a.toLocaleString()} m`;$("#elevRead").textContent=`${a.toLocaleString()} m`;
+    const diff=a+125; const near=PEAKS.reduce((b,p)=>Math.abs(p.a-a)<Math.abs(b.a-a)?p:b);
+    $("#elevSays").textContent=a<0?`You are ${Math.abs(a)} m below sea level, in the realm of the Danakil salt flats where daytime heat can pass 45 °C.`:`Nearest landmark: ${near.n}. That's ${diff.toLocaleString()} m above the floor of the Danakil at Dallol.`;
+    $$("#elev [data-alt]").forEach(b=>b.classList.toggle("on",+b.dataset.alt===a));
+  };
+  r.addEventListener("input",upd);
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-alt]");if(!b)return;animateTo(r,+b.dataset.alt,upd)});
+  upd();
+}
+function animateTo(r,target,cb){
+  if(reduce){r.value=target;cb();return}
+  const from=+r.value,t0=performance.now(),dur=900;
+  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-(1-p)**3;r.value=Math.round(from+(target-from)*e);cb();if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+
+/* ============================================================
+   COFFEE ROUNDS
+   ============================================================ */
+const ROUNDS=[
+  {n:"Abol",s:"First round · strongest",p:"Brewed from freshly roasted and ground beans. Rich and bold, it opens the conversation and welcomes every guest."},
+  {n:"Tona",s:"Second round · gentler",p:"Water is added to the same grounds. A softer cup, when talk turns to news, family and community matters."},
+  {n:"Baraka",s:"Third round · the blessing",p:"The final, lightest cup. Baraka means blessing: it's said to transform the spirit, and leaving before it can seem impolite."}
+];
+function buildRounds(){
+  const el=$("#rounds"); if(!el)return;
+  el.innerHTML=ROUNDS.map((r,i)=>`<button type="button" class="round ${i===0?"on":""}" data-round="${i}" aria-expanded="${i===0}">
+    <svg class="cup" viewBox="0 0 120 70" aria-hidden="true"><path d="M30 26 h60 l-6 34 h-48z" fill="#fffaf0" stroke="#7a5238" stroke-width="2"/><path d="M34 30 h52 l-1 ${8+i*0}" fill="none"/><rect x="34" y="30" width="52" height="${10-i*3}" fill="${["#2a1408","#5a3418","#8a5a30"][i]}"/><path d="M50 20 q-6 -8 2 -16 M62 20 q6 -8 -2 -16 M74 20 q-6 -8 2 -16" stroke="#b9a58a" stroke-width="2" fill="none" opacity="${1-i*.25}"/></svg>
+    <h4>${r.n}</h4><small>${r.s}</small><p>${r.p}</p></button>`).join("");
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-round]");if(!b)return;$$("#rounds .round").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-expanded",on)})});
+}
+
+/* ============================================================
+   GERD HOTSPOTS
+   ============================================================ */
+function buildGerd(){
+  const el=$("#hsPanel"); if(!el)return;
+  el.innerHTML=GERD_HS.map((h,i)=>`<button type="button" data-hs="${i}"><b>${h.b}</b><span>${i+1} · ${h.s}</span><p>${h.p}</p></button>`).join("");
+}
+function setHotspot(i){
+  $$("[data-hs]").forEach(b=>b.classList.toggle("on",+b.dataset.hs===i));
+  const svg=$("#pic-gerd .ill"), k=GERD_HS[i].h;
+  svg.classList.add("lo"); svg.querySelectorAll("[data-h]").forEach(n=>n.classList.toggle("hi",n.matches(`[data-h~="${k}"]`)));
+}
+
+/* ============================================================
+   GADAA WHEEL
+   ============================================================ */
+let gIdx=5, gTimer=null;
+function buildWheel(){
+  const svg=$("#wheel"); if(!svg)return;
+  const N=GADAA.length, C=260, R1=110, R2=250, gap=.012;
+  const pt=(r,a)=>[C+r*Math.sin(a),C-r*Math.cos(a)];
+  const cols=["#3d6e5c","#2f6250","#24564a","#1B4D3E","#7a3a30","#D4AF37","#a0473a","#8a3f33","#6f372d","#4a3a2e"];
+  let html=`<circle cx="${C}" cy="${C}" r="${R2+12}" fill="none" stroke="#2a2e36" stroke-width="1"/><g class="rot" id="wrot">`;
+  GADAA.forEach((g,i)=>{
+    const a0=i/N*2*Math.PI+gap, a1=(i+1)/N*2*Math.PI-gap;
+    const [x0,y0]=pt(R2,a0),[x1,y1]=pt(R2,a1),[x2,y2]=pt(R1,a1),[x3,y3]=pt(R1,a0);
+    const am=(a0+a1)/2, [tx,ty]=pt((R1+R2)/2,am), deg=am*180/Math.PI;
+    const flip=deg>90&&deg<270, rot=flip?deg+180:deg;
+    html+=`<g class="seg" data-g="${i}" data-deg="${deg}" data-tx="${tx}" data-ty="${ty}" tabindex="0" role="button" aria-label="${g.n}, ages ${g.a}">
+      <path d="M${x0} ${y0} A${R2} ${R2} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${R1} ${R1} 0 0 0 ${x3} ${y3}Z" fill="${cols[i]}" stroke="#0F1115" stroke-width="2"/>
+      <text x="${tx}" y="${ty}" transform="rotate(${rot} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="700" fill="${i===5?"#1a1408":"#f3eee4"}">${g.a}</text>
+      <text x="${tx}" y="${ty+16}" transform="rotate(${rot} ${tx} ${ty})" text-anchor="middle" dominant-baseline="middle" font-size="10.5" fill="${i===5?"#1a1408":"#d8d0c2"}">${g.n.split(" (")[0]}</text></g>`;
+  });
+  html+=`</g><circle cx="${C}" cy="${C}" r="${R1-8}" fill="#0F1115" stroke="#D4AF37" stroke-width="1.5"/>
+  <text x="${C}" y="${C-22}" text-anchor="middle" fill="#a8a196" font-size="13">Power passes every</text>
+  <text x="${C}" y="${C+18}" text-anchor="middle" fill="#D4AF37" font-size="44" font-family="Playfair Display,serif" font-weight="700">8 yrs</text>
+  <text x="${C}" y="${C+44}" text-anchor="middle" fill="#a8a196" font-size="12" id="wsub"></text>
+  <path d="M${C} 2 l-9 -16 h18z" fill="#D4AF37"/>`;
+  svg.innerHTML=html;
+  svg.addEventListener("click",e=>{const s=e.target.closest(".seg");if(s){stopPlay();setGadaa(+s.dataset.g)}});
+  svg.addEventListener("keydown",e=>{const s=e.target.closest(".seg");if(!s)return;
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();stopPlay();setGadaa(+s.dataset.g)}
+    if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();stopPlay();setGadaa(gIdx+1,true)}
+    if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();stopPlay();setGadaa(gIdx-1,true)}});
+  setGadaa(gIdx);
+}
+let wheelTurn=0;
+function setGadaa(i,focus){
+  const N=GADAA.length; i=(i+N)%N;
+  // rotate the wheel so the chosen grade sits under the pointer, along the shortest path
+  const target=-(i+.5)*360/N; let delta=((target-wheelTurn)%360+540)%360-180; wheelTurn+=delta;
+  const rot=$("#wrot"); if(rot)rot.style.transform=`rotate(${wheelTurn}deg)`;
+  gIdx=i; const g=GADAA[i];
+  $$("#wheel .seg").forEach(s=>{s.classList.toggle("on",+s.dataset.g===i);
+    const deg=+s.dataset.deg, eff=((deg+wheelTurn)%360+360)%360, r=eff>90&&eff<270?deg+180:deg;
+    s.querySelectorAll("text").forEach(t=>t.setAttribute("transform",`rotate(${r} ${s.dataset.tx} ${s.dataset.ty})`))});
+  if(focus){const s=$(`#wheel .seg[data-g="${i}"]`);s&&s.focus({preventScroll:true})}
+  const sub=$("#wsub"); if(sub)sub.textContent=`Grade ${i+1} of ${N}`;
+  const info=$("#ginfo");
+  info.innerHTML=`<div class="age">Ages ${g.a} · Grade ${i+1} of ${N}</div><h4>${g.n}</h4><p>${g.p}</p>
+    <div class="dots" aria-hidden="true">${GADAA.map((_,k)=>`<i class="${k<=i?"f":""}"></i>`).join("")}</div>
+    <div class="acts"><button type="button" class="icon-btn" id="gPrev" aria-label="Previous grade" style="background:transparent;border-color:#3a3f48">${ico("chevron-left")}</button>
+    <button type="button" class="icon-btn" id="gNext" aria-label="Next grade" style="background:transparent;border-color:#3a3f48">${ico("chevron-right")}</button>
+    <button type="button" class="btn gold" id="gPlay">${gTimer?ico("pause")+"Pause cycle":ico("play")+"Play cycle"}</button>
+    <button type="button" class="btn ghost" id="gRule">${ico("users")}Jump to ruling class</button></div>`;
+  info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
+  icons();
+}
+function stopPlay(){if(gTimer){clearInterval(gTimer);gTimer=null}}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#gPrev")){stopPlay();setGadaa(gIdx-1)}
+  else if(e.target.closest("#gNext")){stopPlay();setGadaa(gIdx+1)}
+  else if(e.target.closest("#gRule")){stopPlay();setGadaa(5)}
+  else if(e.target.closest("#gPlay")){if(gTimer){stopPlay();setGadaa(gIdx)}else{gTimer=setInterval(()=>setGadaa(gIdx+1),2600);setGadaa(gIdx+1)}}
+});
+
+/* ============================================================
+   MAP (Leaflet) — vector base, optional dark tiles when reachable
+   ============================================================ */
+const ADDIS=[9.03,38.74];
+let activeId=null, routeLine=null;
+const markers={};
+function initMap(){
+  if(!window.L){$("#map").innerHTML=`<p style="padding:24px;color:#a8a196">The interactive map could not load. Use the destination buttons below.</p>`;return}
+  const map=L.map("map",{attributionControl:false,zoomControl:true,scrollWheelZoom:false,minZoom:4,maxZoom:10,zoomSnap:.25}).setView([9.2,39.6],5.5);
+  window._map=map; L.control.attribution({prefix:'<a href="https://leafletjs.com">Leaflet</a>'}).addTo(map);
+  map.on("click focus",()=>map.scrollWheelZoom.enable());
+  map.on("mouseout",()=>map.scrollWheelZoom.disable());
+  const others=Object.entries(GEO).filter(([k])=>k!=="ETH");
+  const neigh=L.geoJSON({type:"FeatureCollection",features:others.map(([k,g])=>({type:"Feature",properties:{k},geometry:g}))},{style:{color:"#2c3038",weight:1,fillColor:"#15181d",fillOpacity:1},interactive:false}).addTo(map);
+  const eth=L.geoJSON({type:"Feature",geometry:GEO.ETH},{style:{color:"#D4AF37",weight:1.6,fillColor:"#1B4D3E",fillOpacity:.55},interactive:false}).addTo(map);
+  map.fitBounds(eth.getBounds(),{padding:[20,20]});
+  // Try a dark tile layer; if the network allows it, it sits beneath the vector outline.
+  const probe=new Image();
+  probe.onload=()=>{L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png",{subdomains:"abcd",maxZoom:19,attribution:"&copy; OpenStreetMap contributors &copy; CARTO"}).addTo(map).bringToBack();neigh.setStyle({fillOpacity:.25});eth.setStyle({fillOpacity:.28})};
+  probe.src="https://a.basemaps.cartocdn.com/dark_nolabels/5/19/15.png";
+  [["Eritrea",15.6,38.6],["Djibouti",11.7,42.6],["Somalia",6.5,45.6],["Kenya",2.6,37.8],["South Sudan",7.2,31.6],["Sudan",13.6,34.4],["Red Sea",15.9,40.9],["ETHIOPIA",8.4,39.9,"eth"]].forEach(([t,la,ln,c])=>L.marker([la,ln],{icon:L.divIcon({className:"",html:`<span class="mlabel ${c||""}">${t}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map));
+  L.marker(ADDIS,{icon:L.divIcon({className:"",html:`<div class="hub"></div>`,iconSize:[16,16],iconAnchor:[8,8]}),keyboard:false,title:"Addis Ababa"}).addTo(map);
+  L.marker([ADDIS[0]-.32,ADDIS[1]],{icon:L.divIcon({className:"",html:`<span class="mlabel hubl" style="display:block;transform:translateX(-50%)">Addis Ababa</span>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(map);
+  DESTINATIONS.forEach(d=>{
+    const m=L.marker([d.lat,d.lng],{icon:L.divIcon({className:"",html:`<div class="pin" id="pin-${d.id}" style="--c:${d.color}"><i></i><span>${d.num}</span></div>`,iconSize:[40,40],iconAnchor:[20,40]}),title:`${d.num}. ${d.short}`,alt:d.name,riseOnHover:true}).addTo(map);
+    m.on("click",()=>selectSite(d.id));
+    m.on("keypress",e=>{if(e.originalEvent.key==="Enter")selectSite(d.id)});
+    markers[d.id]=m;
+  });
+  highlightPins();
+}
+function highlightPins(){
+  DESTINATIONS.forEach(d=>{const p=document.getElementById("pin-"+d.id);if(p)p.classList.toggle("dim",filter!=="All"&&!d.interests.includes(filter))});
+}
+function selectSite(id,fromOutside){
+  const d=byId(id); activeId=id;
+  $$(".pin").forEach(p=>p.classList.toggle("act",p.id==="pin-"+id));
+  $$("#mapList button").forEach(b=>b.classList.toggle("act",b.dataset.sel===id));
+  const map=window._map;
+  if(map){
+    if(routeLine)map.removeLayer(routeLine);
+    const mid=[(ADDIS[0]+d.lat)/2+.6,(ADDIS[1]+d.lng)/2];
+    const curve=[];for(let t=0;t<=1.0001;t+=.05){curve.push([(1-t)**2*ADDIS[0]+2*(1-t)*t*mid[0]+t*t*d.lat,(1-t)**2*ADDIS[1]+2*(1-t)*t*mid[1]+t*t*d.lng])}
+    routeLine=L.polyline(curve,{color:d.color,weight:2.5,className:"route",interactive:false}).addTo(map);
+    const wide=innerWidth>700;
+    const target=L.latLng(d.lat,d.lng);
+    if(wide){const z=6.5;const pt=map.project(target,z).add([190,0]);map.flyTo(map.unproject(pt,z),z,{duration:reduce?0:1.1})}
+    else map.flyTo(target,6.25,{duration:reduce?0:1.1});
+  }
+  const s=$("#slide");
+  s.innerHTML=`<div class="art">${ILL[d.illustration||d.id]()}<button type="button" class="icon-btn x" id="slideX" aria-label="Close card">${ico("x")}</button></div>
+    <div class="body">
+      <div class="chips"><span class="chip">${ico("map-pin")}${d.region}</span><span class="chip">${ico(d.elev<0?"arrow-down":"mountain")}${d.elevLabel.split(";")[0]}</span><span class="chip">${ico("navigation")}${coord(d)}</span></div>
+      <h3>${d.num}. ${d.name}</h3>
+      <p>${d.narrative[0].split(". ").slice(0,2).join(". ").replace(/\.$/,"")}.</p>
+      <p style="color:#e9d9a8">${d.relevance.split(". ")[0]}.</p>
+      <div class="acts"><button type="button" class="btn gold" data-go="${d.id}">${ico("route")}Plan Your Visit${ico("arrow-right")}</button><button type="button" class="btn ghost" data-guide="${d.id}">${ico("info")}Guide</button><button type="button" class="btn ghost" data-trip="${d.id}"></button></div>
+    </div>
+    <div class="nav2"><button type="button" class="icon-btn" data-step="-1" aria-label="Previous destination">${ico("chevron-left")}</button><span>${d.num} of ${DESTINATIONS.length}</span><button type="button" class="icon-btn" data-step="1" aria-label="Next destination">${ico("chevron-right")}</button></div>`;
+  s.classList.add("open"); $("#mapHint").style.display="none";
+  s.querySelector(".art svg").setAttribute("preserveAspectRatio","xMidYMid slice");
+  syncTrip();
+  if(fromOutside)go("map-sec");
+}
+function closeSlide(){$("#slide").classList.remove("open");$$(".pin").forEach(p=>p.classList.remove("act"));$$("#mapList button").forEach(b=>b.classList.remove("act"));if(routeLine&&window._map){window._map.removeLayer(routeLine);routeLine=null}activeId=null}
+$("#mapList").innerHTML=DESTINATIONS.map(d=>`<button type="button" data-sel="${d.id}" style="--c:${d.color}"><b>${d.num}</b>${d.short}</button>`).join("");
+
+/* ============================================================
+   VISIT FEASIBILITY DRAWER
+   ============================================================ */
+let guideId=null;
+function openGuide(id){
+  guideId=id; const d=byId(id), i=DESTINATIONS.indexOf(d);
+  $("#guideBody").innerHTML=`<header><div><small>Visit feasibility guide · ${d.num} of ${DESTINATIONS.length}</small><h3 id="g-title">${d.short}</h3><small>${d.place} · ${d.region}</small></div><button type="button" class="icon-btn" data-close aria-label="Close">${ico("x")}</button></header>
+  <div class="scrollb">
+    <h4>Best travel months</h4>
+    <div class="months">${d.bestMonths.map((v,k)=>`<div><i class="${v===2?"b":v===1?"o":""}" style="animation-delay:${k*35}ms" title="${MONTHS_L[k]}: ${["avoid","possible","best"][v]}"></i>${MONTHS[k]}</div>`).join("")}</div>
+    <div class="legend"><span><i style="background:var(--em)"></i>Best</span><span><i style="background:light-dark(#d9c48a,#6b5a26)"></i>Possible</span><span><i style="background:var(--line)"></i>Avoid</span></div>
+    <h4>At a glance</h4>
+    <div class="facts"><div><small>Season</small><b>${d.season}</b></div><div><small>Time needed</small><b>${d.duration}</b></div><div><small>Difficulty</small><b>${d.difficulty}</b>${meter(d.level)}</div><div><small>${d.elev<0?"Depth":"Elevation"}</small><b>${d.elevLabel}</b></div></div>
+    <h4>Getting there</h4><p>${d.reach}</p>
+    <h4>Packing tips</h4><ul>${d.packing.map(p=>`<li>${ico("backpack")}<span>${p}</span></li>`).join("")}</ul>
+    <h4>Local customs</h4><ul>${d.customs.map(p=>`<li>${ico("heart-handshake")}<span>${p}</span></li>`).join("")}</ul>
+    <p class="note">${ico("info")}${d.extraNote}</p>
+  </div>
+  <footer><button type="button" class="icon-btn" data-gstep="-1" aria-label="Previous destination">${ico("chevron-left")}</button><button type="button" class="icon-btn" data-gstep="1" aria-label="Next destination">${ico("chevron-right")}</button><span class="sp"></span>
+  <button type="button" class="btn ghost" data-copy="${d.id}">${ico("copy")}Copy</button><button type="button" class="btn gold" data-trip="${d.id}"></button></footer>`;
+  const dlg=$("#guide"); if(!dlg.open)dlg.showModal();
+  syncTrip();
+}
+function guideText(d){return `${d.num}. ${d.short} — ${d.place}, ${d.region}\nGPS: ${coord(d)} · ${d.elevLabel}\nBest season: ${d.season}\nTime: ${d.duration} · Difficulty: ${d.difficulty}\nGetting there: ${d.reach}\nPack: ${d.packing.join("; ")}\nCustoms: ${d.customs.join("; ")}`}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("Copy isn't available here")}}
+
+/* ============================================================
+   MY TRIP DRAWER
+   ============================================================ */
+const daysOf=d=>{const m=d.duration.match(/(\d+)\s*[–-]\s*(\d+)\s*days?/)||d.duration.match(/(\d+)\s*days?/);return m?[+m[1],+(m[2]||m[1])]:[1,1]};
+function renderTrip(){
+  const items=trip.map(byId);
+  const lo=items.reduce((s,d)=>s+daysOf(d)[0],0), hi=items.reduce((s,d)=>s+daysOf(d)[1],0);
+  const common=MONTHS_L.filter((_,k)=>items.length&&items.every(d=>d.bestMonths[k]===2));
+  $("#tripBody").innerHTML=`<header><div><small>Your shortlist</small><h3 id="t-title">My Ethiopia trip</h3><small>${items.length} of ${DESTINATIONS.length} destinations</small></div><button type="button" class="icon-btn" data-close aria-label="Close">${ico("x")}</button></header>
+  <div class="scrollb">${items.length?items.map((d,k)=>`<div class="trip-item"><b>${d.num}</b><div><strong>${d.short}</strong><small>${d.duration} · ${d.season.split(";")[0]}</small></div>
+    <button type="button" class="icon-btn" data-move="${d.id}" data-dir="-1" aria-label="Move ${d.short} earlier" ${k===0?"disabled":""}>${ico("chevron-left")}</button>
+    <button type="button" class="icon-btn" data-rm="${d.id}" aria-label="Remove ${d.short}">${ico("x")}</button></div>`).join("")+
+    `<div class="trip-total"><span>Suggested time on the ground<br><small style="opacity:.8">plus 1–2 days in Addis Ababa</small></span><b>${lo===hi?lo:lo+"–"+hi} days</b></div>
+     <h4>Months that suit every stop</h4><p>${common.length?common.join(", "):"No single month is ideal for all; split the trip, or favour November to February."}</p>`
+    :`<p class="empty">Your trip is empty. Add destinations from the map, the explorer or any section.</p>`}
+    <h4>Add more</h4><div class="chips">${DESTINATIONS.filter(d=>!inTrip(d.id)).map(d=>`<button type="button" class="btn ghost" data-trip="${d.id}" style="padding:6px 12px;min-height:40px"></button>`).join("")||"<span>All six are in your trip.</span>"}</div>
+  </div>
+  <footer><button type="button" class="btn ghost" id="tripClear" ${items.length?"":"disabled"}>${ico("x")}Clear</button><span class="sp"></span><button type="button" class="btn gold" id="tripCopy" ${items.length?"":"disabled"}>${ico("copy")}Copy itinerary</button></footer>`;
+  $$("#tripBody .chips [data-trip]").forEach(b=>{const d=byId(b.dataset.trip);b.dataset.label=d.short});
+  icons();
+  $$("#tripBody .chips [data-trip]").forEach(b=>{b.innerHTML=`${ico("plus")}${b.dataset.label}`});
+  icons();
+}
+function openTrip(){renderTrip();const t=$("#trip");if(!t.open)t.showModal()}
+
+/* ============================================================
+   EVENTS (delegated)
+   ============================================================ */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,a"); if(!t)return;
+  if(t.dataset.go){const g=$("#guide");if(g.open)g.close();go(t.dataset.go)}
+  else if(t.dataset.map){selectSite(t.dataset.map,true)}
+  else if(t.dataset.sel){selectSite(t.dataset.sel)}
+  else if(t.dataset.guide){openGuide(t.dataset.guide)}
+  else if(t.dataset.trip){toggleTrip(t.dataset.trip);if(t.closest("#tripBody"))renderTrip()}
+  else if(t.dataset.filter){setFilter(t.dataset.filter)}
+  else if(t.dataset.tl){setStep(t.dataset.tl,+t.dataset.k)}
+  else if(t.dataset.hs!==undefined){setHotspot(+t.dataset.hs)}
+  else if(t.dataset.step){const i=DESTINATIONS.findIndex(d=>d.id===activeId);selectSite(DESTINATIONS[(i+ +t.dataset.step+DESTINATIONS.length)%DESTINATIONS.length].id)}
+  else if(t.dataset.gstep){const i=DESTINATIONS.findIndex(d=>d.id===guideId);openGuide(DESTINATIONS[(i+ +t.dataset.gstep+DESTINATIONS.length)%DESTINATIONS.length].id)}
+  else if(t.dataset.copy){copyText(guideText(byId(t.dataset.copy)),"Visit guide copied")}
+  else if(t.dataset.rm){toggleTrip(t.dataset.rm,false)}
+  else if(t.dataset.move){const i=trip.indexOf(t.dataset.move);if(i>0){[trip[i-1],trip[i]]=[trip[i],trip[i-1]];saveTrip();renderTrip()}}
+  else if(t.hasAttribute("data-close")){t.closest("dialog").close()}
+  else if(t.id==="slideX")closeSlide();
+  else if(t.id==="tripBtn"||t.id==="fab"||t.id==="openTrip2")openTrip();
+  else if(t.id==="buildAll"){DESTINATIONS.forEach(d=>{if(!inTrip(d.id))trip.push(d.id)});saveTrip();syncTrip();toast("All six destinations added");openTrip()}
+  else if(t.id==="tripClear"){trip=[];saveTrip();syncTrip();renderTrip()}
+  else if(t.id==="tripCopy"){copyText(trip.map(id=>guideText(byId(id))).join("\n\n"),"Itinerary copied")}
+});
+$$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#slide").classList.contains("open")&&!$("#guide").open&&!$("#trip").open)closeSlide()});
+
+/* ============================================================
+   SCROLL: reveal, parallax, nav state, active destination
+   ============================================================ */
+const revealer=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");revealer.unobserve(en.target)}}),{threshold:.12,rootMargin:"0px 0px -40px 0px"});
+const observeReveals=()=>$$(".rv:not(.in), .draw:not(.in)").forEach(el=>revealer.observe(el));
+const sectionWatch=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id=en.target.id;
+  $$("#jump button").forEach(b=>b.classList.toggle("act",b.dataset.go===id));
+  $$(".nav ul a").forEach(a=>a.classList.toggle("act",a.getAttribute("href")==="#"+id||(a.getAttribute("href")==="#hadar"&&en.target.dataset.dest)));
+}}),{rootMargin:"-45% 0px -50% 0px"});
+$$("main section[id]").forEach(s=>sectionWatch.observe(s));
+const layers=$$(".hero .layer");
+let ticking=false;
+function onScroll(){
+  if(ticking)return; ticking=true;
+  requestAnimationFrame(()=>{
+    const y=scrollY, h=innerHeight;
+    $("#nav").classList.toggle("solid",y>40);
+    $("#fab").classList.toggle("show",y>h*1.1);
+    const max=document.documentElement.scrollHeight-h; $("#prog").style.width=(max>0?y/max*100:0)+"%";
+    if(!reduce&&y<h*1.2)layers.forEach(l=>l.style.transform=`translateY(${y*+l.dataset.speed}px)`);
+    ticking=false;
+  });
+}
+addEventListener("scroll",onScroll,{passive:true});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+renderFilters(); renderCards(); buildElev(); buildRounds(); buildGerd(); buildWheel();
+DESTINATIONS.forEach(d=>{if(d.id!=="gadaa")setStep(d.id,1)});
+setStep("gadaa",3);
+icons(); observeReveals(); onScroll();
+initMap();
+addEventListener("claude:export",e=>e.detail.setRows("#cards",DESTINATIONS.map(d=>({Destination:`${d.num}. ${d.short}`,Name:d.name,Region:d.region,GPS:coord(d),Elevation:d.elevLabel,Interests:d.interests.join(", "),Season:d.season,Duration:d.duration,Difficulty:d.difficulty,"Getting there":d.reach}))));
+}
+</script>
+</body>
+</html>
